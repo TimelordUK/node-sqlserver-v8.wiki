@@ -6,7 +6,7 @@
  
 Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against node version 0.12.x.   Included in the repository are pre compiled binaries for both x64 and x86 targets.  
 
-Functionally the API should work exactly as the existing library. The existing unit tests pass based on latest Node platform.
+Functionally the API should work exactly as the existing library. The existing unit tests pass based on Node 0.12 platform.
 
 ## Stored Procedure Support 
 
