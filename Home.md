@@ -1,6 +1,8 @@
 # **NODE-SQLSERVER-V8**
 
-## Node JS support for SQL server tested against https://nodejs.org/download/release/latest-v0.12.x/x64/
+## Node JS support for SQL server 
+
+### tested against https://nodejs.org/download/release/latest-v0.12.x/x64/
  
 Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against latest node version 0.12.x.   Included in the repository are pre compiled binaries for both x64 and x86 targets.  
 
