@@ -6,6 +6,8 @@ Functionally the API should work exactly as the existing library. The existing u
 
 ## Stored Procedure Support 
 
+Included in this module is support for stored procedures in SQL server.  Simple input/output parameters and return value can be bound.  
+
 open a connection, and get an instance of procedureMgr
 
         sql.open(conn_str, function (err, conn) {
@@ -26,6 +28,7 @@ Note the manager will issue a select to the database to obtain meta data about t
 
 meta will contain the parameter array associated with the procedure, the type, size and call signature required.  
 
+Further enhancements will be made to the library over the coming months - please leave feedback or suggestions for required features.
 
 
  
