@@ -15,7 +15,7 @@ Included in this module is support for stored procedures in SQL server.  Simple 
 open a connection, and get an instance of procedureMgr
 
         sql.open(conn_str, function (err, conn) {
-                var pm = c.procedureMgr();
+                var pm = conn.procedureMgr();
                 pm.callproc('my_proc', [10], function(err, results, output) {
             });
         }
