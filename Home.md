@@ -83,7 +83,7 @@ it is possible to change the where clause by using a different column signature 
             bulkMgr.setWhereCols(whereCols);
             bulkMgr.selectRows(keys, bulkDone);
  
-amends can be made to a sub set of columns, for example to bulk update the modified date, prepare a set of objects with the primary keys to satisfy the where clause and of course the column to be updated.
+amends can be made to a sub set of columns, for example to bulk update the modified date, prepare a set of objects with the primary keys to satisfy the where clause and of course the column to be updated. By default all assignable columns are used for the update signature so the entire object would need to be presented.  Where performance is within acceptable limits, this is probably the easiest pattern i.e. select the entire object, amend as required and commit the amended vector back to the database.
 
 
                 var newDate = new Date("2015-01-01T00:00:00.000Z");
