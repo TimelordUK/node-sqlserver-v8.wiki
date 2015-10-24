@@ -2,9 +2,9 @@
 
 ## Node JS support for SQL server 
 
-Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against node version 0.12.x. and >= 4.1.x.  Unit tests have been run against Node 4.2.1.  Included in the repository are pre compiled binaries for both x64 and x86 targets.  
+Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against node version 0.12.x. and >= 4.1.x.    Included in the repository are pre compiled binaries for both x64 and x86 targets.  
 
-Functionally the API should work exactly as the existing library. The existing unit tests pass based on Node 0.12 platform.
+Functionally the API should work exactly as the existing library. The existing unit tests pass based on Node 0.12 and also against Node 4.2.1.
 
 ## Stored Procedure Support 
 
