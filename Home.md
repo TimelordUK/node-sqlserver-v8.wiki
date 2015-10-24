@@ -36,7 +36,9 @@ Further enhancements will be made to the library over the coming months - please
 
 ## Bulk Table Operations
 
-Bulk insert/delete/modify is now supported through a helper class.  The underlying c++ driver will reserve vectors containing the column data and submit in bulk to the database which will reduce network overhead.  It is possible to configure in the java script a batch size which will break the master vector of objects down into batches each of which is prepared and sent by the driver.
+Bulk insert/delete/modify is now supported through a helper class.  The underlying c++ driver will reserve vectors containing the column data and submit in bulk to the database which will reduce network overhead.  It is possible to configure in the java script a batch size which will break the master vector of objects down into batches each of which is prepared and sent by the driver. Most of the effort for this update was spent in getting the c++ driver to work, the js API still needs a little refinement, so please use the feature and make suggestions for improvements.
+
+If issues are found, please provide the exact table definition being used and ideally a unit test illustrating the problem. 
 
 take a look at the unit test file bulk.js to get an idea of how to use these new functions.
 
@@ -103,5 +105,11 @@ tell the bulkMgr which columns to use for the update and send in the modificatio
 
                 bulkMgr.setUpdateCols(updateCols);
                 bulkMgr.updateRows(modifications, updateDone);
+
+the manager can also delete rows - the where clause is used in binding signature so be default the primary key.  Similar to the select examples above :-
+
+                 bulkMgr.deleteRows(keys, function (err, res) {
+                    })
+
 
 
