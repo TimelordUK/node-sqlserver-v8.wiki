@@ -47,15 +47,29 @@ once a connection is opened, first get the table manager :-
 
 the table manager will fetch some meta data describing the table 'Employee' and make a callback providing a manager for that particular table :-
 
-            function test(bulkMgr) {
+            function cb(bulkMgr) {
               // bulkMgr is now ready to accept bulk operations for table 'Employee'
               // see employee.json and employee.sql in test.
               var parsedJSON = getJSON(); // see bulk.js
               bulkMgr.insertRows(parsedJSON, insertDone);
             }
 
+you can look at the signatures, columns and other interesting information by asking for a summary :-
 
+             var summary = bulkMgr.getSummary();
 
+by default the primary key of the table is assigned to the where condition for select which gives a convenient way of selecting a set of rows based on knowing the keys.  Note this operation is not yet optimized with bulk fetch, which will be addressed in the next update addressing cursors.
+
+             keys = [];
+             keys.push(
+                 {
+                     BusinessEntityID : 1  
+                 }
+             );
+             bulkMgr.selectRows(keys, function(err, results) {
+                 // results will contain the full object i.e. all columns,
+             }
+             ); 
 
 
 
