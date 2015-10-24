@@ -109,7 +109,14 @@ tell the bulkMgr which columns to use for the update and send in the modificatio
 the manager can also delete rows - the where clause is used in binding signature so be default the primary key.  Similar to the select examples above :-
 
                  bulkMgr.deleteRows(keys, function (err, res) {
-                    })
+                 })
+
+of course keys can be the original objects as fetched with select - the driver only needs all columns that satisfy the where condition of the signature.
 
 
+finally, to reset the signatures the summary can help :-
+
+                 var summary = bulkMgr.getSummary();
+                 bulkMgr.setWhereCols(summary.primaryColumns);
+                 bulkMgr.setUpdateCols(summary.assignableColumns);
 
