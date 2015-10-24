@@ -71,6 +71,13 @@ by default the primary key of the table is assigned to the where condition for s
              }
              ); 
 
+it is possible to change the where clause by using a different column signature - for example, LoginID
 
-
+            var whereCols = [];
+            whereCols.push({
+                name : 'LoginID'
+            });
+            // as above keys now needs to contain a vector of LoginID
+            bulkMgr.setWhereCols(whereCols);
+            bulkMgr.selectRows(keys, bulkDone);
  
