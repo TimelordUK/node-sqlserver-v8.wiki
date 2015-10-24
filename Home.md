@@ -60,7 +60,7 @@ you can look at the signatures, columns and other interesting information by ask
 
              var summary = bulkMgr.getSummary();
 
-by default the primary key of the table is assigned to the where condition for select which gives a convenient way of selecting a set of rows based on knowing the keys.  Note this operation is not yet optimized with bulk fetch, which will be addressed in the next update addressing cursors.
+by default the primary key of the table is assigned to the where condition for select which gives a convenient way of selecting a set of rows based on knowing the keys.  Note this operation is not yet optimized with bulk fetch, which will be enhanced in the next update addressing cursors.
 
              keys = [];
              keys.push(
