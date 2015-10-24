@@ -2,9 +2,7 @@
 
 ## Node JS support for SQL server 
 
-### tested against https://nodejs.org/download/release/latest-v0.12.x/x64/
- 
-Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against node version 0.12.x.   Included in the repository are pre compiled binaries for both x64 and x86 targets.  
+Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against node version 0.12.x. and >= 4.1.x.  Unit tests have been run against Node 4.2.1.  Included in the repository are pre compiled binaries for both x64 and x86 targets.  
 
 Functionally the API should work exactly as the existing library. The existing unit tests pass based on Node 0.12 platform.
 
@@ -18,7 +16,7 @@ open a connection, and get an instance of procedureMgr
                 var pm = conn.procedureMgr();
                 pm.callproc('my_proc', [10], function(err, results, output) {
             });
-        }
+        });
 
 in above example a call is issued to the stored procedure my_proc which takes one input integer parameter.  results will contain rows selected within the procedure and output parameters are inserted into output vector.  Note the [0] element in output will be the return result of the procedure.  If no return exists in the procedure, this value will be 0.  Any further elements in the array will be output parameters populated by the execution of the procedure.
 
@@ -35,6 +33,30 @@ meta will contain the parameter array associated with the procedure, the type, s
 the test folder includes some simple unit tests for stored procedures.  If you discover any problems with using this new feature please include a simple example, preferably a unit test illustrating the issue.  I will endeavour to fix the issue promptly.
 
 Further enhancements will be made to the library over the coming months - please leave feedback or suggestions for required features.
+
+## Bulk Table Operations
+
+Bulk insert/delete/modify is now supported through a helper class.  The underlying c++ driver will reserve vectors containing the column data and submit in bulk to the database which will reduce network overhead.  It is possible to configure in the java script a batch size which will break the master vector of objects down into batches each of which is prepared and sent by the driver.
+
+take a look at the unit test file bulk.js to get an idea of how to use these new functions.
+
+once a connection is opened, first get the table manager :-
+
+            var tm = c.tableMgr();
+            tm.bind('Employee', cb);
+
+the table manager will fetch some meta data describing the table 'Employee' and make a callback providing a manager for that particular table :-
+
+            function test(bulkMgr) {
+              // bulkMgr is now ready to accept bulk operations for table 'Employee'
+              // see employee.json and employee.sql in test.
+              var parsedJSON = getJSON(); // see bulk.js
+              bulkMgr.insertRows(parsedJSON, insertDone);
+            }
+
+
+
+
 
 
  
