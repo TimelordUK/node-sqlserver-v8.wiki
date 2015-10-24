@@ -81,3 +81,27 @@ it is possible to change the where clause by using a different column signature 
             bulkMgr.setWhereCols(whereCols);
             bulkMgr.selectRows(keys, bulkDone);
  
+amends can be made to a sub set of columns, for example to bulk update the modified date, prepare a set of objects with the primary keys to satisfy the where clause and of course the column to be updated.
+
+
+                var newDate = new Date("2015-01-01T00:00:00.000Z");
+                var modifications = [];
+                parsedJSON.forEach(function(emp) {
+                    emp.ModifiedDate = newDate;
+                    modifications.push( {
+                        BusinessEntityID : emp.BusinessEntityID,
+                        ModifiedDate : newDate
+                    });
+                });
+
+tell the bulkMgr which columns to use for the update and send in the modification :-
+
+                var updateCols = [];
+                updateCols.push({
+                    name : 'ModifiedDate'
+                });
+
+                bulkMgr.setUpdateCols(updateCols);
+                bulkMgr.updateRows(modifications, updateDone);
+
+
