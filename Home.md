@@ -121,6 +121,20 @@ The return value will always be the first member of the output vector.  In this 
 
 On first invocation, the procedure manager will ask the server to return the meta data associated with the procedure.   This information is cached and used on subsequent calls.  The information is held alongside that connection in the library and hence will be lost each time the connection is closed.
 
+If you wish to see what information is stored for a procedure without actually executing it, the describe function may help.  It will callback with the associatd meta data showing parameters and sql signature used to invoke the procedure.
+
+```javascript
+function describe() {
+    sql.open(connStr, function (err, conn) {
+        assert.ifError(err);
+        var pm = conn.procedureMgr();
+        pm.describe('test_sp_get_int_int', function (meta) {
+            console.log(meta);
+        });
+    });
+}
+```
+
 Where no paramaters are required, simply omit the array and provide name and callback function only :-
 
 ```javascript
