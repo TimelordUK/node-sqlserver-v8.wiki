@@ -83,6 +83,12 @@ function connect_timeout() {
 <a name="procs" />
 ## Executing stored procedures
 
+use the connection procedure manager to execute stored procedures.
+
+```javascript
+var pm = conn.procedureMgr();
+```
+
 assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output paramater.
 
 ```sql
@@ -103,6 +109,7 @@ with a connection <a href="#connecting">opened</a>, the stored procedure manager
 
 ```javascript
 function exec_proc(conn) {
+        var pm = conn.procedureMgr();
 		pm.callproc('test_sp_get_int_int', [10, 5], function(err, results, output) {
 		var expected = [99, 15];
 		assert.deepEqual(output, expected, "results didn't match");
