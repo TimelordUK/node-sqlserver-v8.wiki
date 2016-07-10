@@ -186,6 +186,14 @@ function employeePrepare(done) {
 
 The prepared statement can be used until the poing the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once finished with, the free function is called.
 
+Some helper functions are avaialble for each prepared statement :-
+
+```javascript
+var meta = ps.getMeta(); // column meta data reserved in driver
+var sql = ps.getSignature(); // the sql used to create prepared statement.
+var id = ps.getId();  // unique integer reprenting statement
+```
+
 There are some more examples in the test file prepared.js.
 
 
