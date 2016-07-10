@@ -148,6 +148,47 @@ A global timeout can be given in seconds to the procedure manager which will be 
 pm.setTimeout(2);
 ```
 
+<a name="prepared" />
+## Prepared Statements
+
+If SQL statements are repeatedly executed many times during the execution of a node program, a user may choose to encapsulate some into stored procedures which are compiled server side.
+
+An alternative now avaialble is the use of prepapred statements available in this module.  Prepared statements fetch meta data describing the query, allocate memory on the client which is bound to the columns representing the query.  This is done just once, where each call then only requires potential parameters to be bound.  This means efficiency gains over the same SQL string being submitted each time to the database.
+
+Once a connection has been opened, the prepare function can be used to prepare a statement.  The provided callback is invoked with an object on which the preparedQuery will allow repeated invocations.  If necessary, different paramaters can be included :-
+
+```javascript
+
+function employeePrepare(done) {
+    var query =
+        `SELECT [ModifiedDate]
+        ,[BusinessEntityID]
+        ,[OrganizationNode]
+        ,[ModifiedDate]
+        FROM [scratch].[dbo].[Employee]
+        WHERE BusinessEntityID = ?`;
+
+    sql.open(connStr, function (err, conn) {
+        assert.ifError(err);
+        conn.prepare(query, function (e, ps) {
+            assert.ifError(err);
+            ps.preparedQuery([1], function(err, fetched) {
+                console.log(ps.getMeta());
+                console.log(fetched);
+                ps.free(function() {
+                    done();
+                })
+            });
+        });
+    });
+}
+```
+
+The prepared statement can be used until the poing the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once finished with, the free function is called.
+
+There are some more examples in the test file prepared.js.
+
+
 
 
 
