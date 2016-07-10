@@ -49,7 +49,7 @@ Ensure the module has been <a href="#install">installed</a> first.
 
 A standard connection string can be used to open a connection to the database. Note that in the example below a trusted connection is used and hence authentication is based on the windows login ID used for executing the instance of Node JS.   You can also use a connection string where user and password is specified using a SQL Server account.
 
-	```javascript
+```javascript
 	var sql = require('msnodesqlv8');
 
 	var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
@@ -58,7 +58,7 @@ A standard connection string can be used to open a connection to the database. N
         assert.ifError(err);
         // connection is now ready to use.
     });
-    ```
+```
 
 
 
