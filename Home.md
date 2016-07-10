@@ -1,122 +1,64 @@
 # **NODE-SQLSERVER-V8**
 
-## Node JS support for SQL server 
+1. <a href="#what">What is this library for?</a>
+1. <a href="#platforms">What Platforms does it support?</a>
+1. <a href="#install">How to install</a>
+1. <a href="#api">API</a>
+1. <a href="#connecting">Connecting</a>
+1. <a href="#procs">Stored procedures</a>
+1. <a href="#tables">Tables</a>
+1. <a href="#prepared">Prepared statements</a>
+1. <a href="#examples">Examples</a>
+1. <a href="#testing">Testing</a>
+1. <a href="#compiling">Compiling the src code</a>
+1. <a href="#setup">Setup a development environment</a>
 
-Based on node-sqlserver, this version will compile in Visual Studio 2013/2015 and is built against the v8 node module API.  The module will work against node version 0.12.x. and >= 4.1.x.    Included in the repository are pre compiled binaries for both x64 and x86 targets.  
 
-Functionally the API should work exactly as the existing library. The existing unit tests pass based on Node 0.12 and also against Node 4.2.1.
+<a name="what" />
+## What is this library for?
 
-## Stored Procedure Support 
+This wiki describes [NodeJS](https://nodejs.org) npm module [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8).  It has been forked from the Microsoft SQL server odbc module msnodesql and has been reworked to be compatible with later versions of Node.   New features are being introduced.
 
-Included in this module is support for stored procedures in SQL server.  Simple input/output parameters and return value can be bound.  
+This npm module will allow a windows instance of Node JS to connect to a SQL server database and submit SQL queries via a javascript api.
 
-open a connection, and get an instance of procedureMgr
+The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quicly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a superset of existing functionality.
 
-        sql.open(conn_str, function (err, conn) {
-                var pm = conn.procedureMgr();
-                pm.callproc('my_proc', [10], function(err, results, output) {
-            });
-        });
+Please give the module a try and feel free to offer suggestions for improvement.
 
-in above example a call is issued to the stored procedure my_proc which takes one input integer parameter.  results will contain rows selected within the procedure and output parameters are inserted into output vector.  Note the [0] element in output will be the return result of the procedure.  If no return exists in the procedure, this value will be 0.  Any further elements in the array will be output parameters populated by the execution of the procedure.
 
-Note the manager will issue a select to the database to obtain meta data about the procedure.  This is cached by the manager.  It is possible to obtain this information for inspection.
+<a name="platforms" />
+## What Platforms does it support?
 
-    pm.describe(name, function (meta) {
-        console.log(JSON.stringify(meta));
-        pm.callproc('my_proc', [10], function (err, results, output) {
-        });
+[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5 and 6. [download node here](https://nodejs.org/en/download/). Binaries are currently provided for 0.12.x     [previous node releases](https://nodejs.org/en/download/releases/) but focus is on compatibility with later versions of Node.
+
+<a name="install" />
+## How to install?
+
+ensure you have an up to date version of node intalled on your computer first :-
+
+	npm install msnodesqlv8
+
+to use the code in your node javascript having installed :-
+
+	var sql = require('msnodesqlv8');
+
+<a name="connecting" />
+## How to connect to a database.
+
+Ensure the module has been <a href="#install">installed</a> first.
+
+A standard connection string can be used to open a connection to the database. Note that in the example below a trusted connection is used and hence authentication is based on the windows login ID used for executing the instance of Node JS.   You can also use a connection string where user and password is specified using a SQL Server account.
+
+	```javascript
+	var sql = require('msnodesqlv8');
+
+	var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
+
+    sql.open(connStr, function (err, conn) {
+        assert.ifError(err);
+        // connection is now ready to use.
     });
-
-meta will contain the parameter array associated with the procedure, the type, size and call signature required.  
-
-the test folder includes some simple unit tests for stored procedures.  If you discover any problems with using this new feature please include a simple example, preferably a unit test illustrating the issue.  I will endeavour to fix the issue promptly.
-
-Further enhancements will be made to the library over the coming months - please leave feedback or suggestions for required features.
-
-## Bulk Table Operations
-
-Bulk insert/delete/modify is now supported through a helper class.  The underlying c++ driver will reserve vectors containing the column data and submit in bulk to the database which will reduce network overhead.  It is possible to configure in the java script a batch size which will break the master vector of objects down into batches each of which is prepared and sent by the driver. Most of the effort for this update was spent in getting the c++ driver to work, the js API still needs a little refinement, so please use the feature and make suggestions for improvements.
-
-If issues are found, please provide the exact table definition being used and ideally a unit test illustrating the problem. 
-
-take a look at the unit test file bulk.js to get an idea of how to use these new functions.
-
-once a connection is opened, first get the table manager :-
-
-            var tm = c.tableMgr();
-            tm.bind('Employee', cb);
-
-the table manager will fetch some meta data describing the table 'Employee' and make a callback providing a manager for that particular table :-
-
-            function cb(bulkMgr) {
-              // bulkMgr is now ready to accept bulk operations for table 'Employee'
-              // see employee.json and employee.sql in test.
-              var parsedJSON = getJSON(); // see bulk.js
-              bulkMgr.insertRows(parsedJSON, insertDone);
-            }
-
-you can look at the signatures, columns and other interesting information by asking for a summary :-
-
-             var summary = bulkMgr.getSummary();
-
-by default the primary key of the table is assigned to the where condition for select which gives a convenient way of selecting a set of rows based on knowing the keys.  Note this operation is not yet optimized with bulk fetch, which will be enhanced in the next update addressing cursors.
-
-             keys = [];
-             keys.push(
-                 {
-                     BusinessEntityID : 1  
-                 }
-             );
-             bulkMgr.selectRows(keys, function(err, results) {
-                 // results will contain the full object i.e. all columns,
-             }
-             ); 
-
-it is possible to change the where clause by using a different column signature - for example, LoginID
-
-            var whereCols = [];
-            whereCols.push({
-                name : 'LoginID'
-            });
-            // as above keys now needs to contain a vector of LoginID
-            bulkMgr.setWhereCols(whereCols);
-            bulkMgr.selectRows(keys, bulkDone);
- 
-amends can be made to a sub set of columns, for example to bulk update the modified date, prepare a set of objects with the primary keys to satisfy the where clause and of course the column to be updated. By default all assignable columns are used for the update signature so the entire object would need to be presented.  Where performance is within acceptable limits, this is probably the easiest pattern i.e. select the entire object, amend as required and commit the amended vector back to the database.
+    ```
 
 
-                var newDate = new Date("2015-01-01T00:00:00.000Z");
-                var modifications = [];
-                parsedJSON.forEach(function(emp) {
-                    emp.ModifiedDate = newDate;
-                    modifications.push( {
-                        BusinessEntityID : emp.BusinessEntityID,
-                        ModifiedDate : newDate
-                    });
-                });
-
-tell the bulkMgr which columns to use for the update and send in the modification :-
-
-                var updateCols = [];
-                updateCols.push({
-                    name : 'ModifiedDate'
-                });
-
-                bulkMgr.setUpdateCols(updateCols);
-                bulkMgr.updateRows(modifications, updateDone);
-
-the manager can also delete rows - the where clause is used in binding signature so be default the primary key.  Similar to the select examples above :-
-
-                 bulkMgr.deleteRows(keys, function (err, res) {
-                 })
-
-of course keys can be the original objects as fetched with select - the driver only needs all columns that satisfy the where condition of the signature.
-
-
-finally, to reset the signatures the summary can help :-
-
-                 var summary = bulkMgr.getSummary();
-                 bulkMgr.setWhereCols(summary.primaryColumns);
-                 bulkMgr.setUpdateCols(summary.assignableColumns);
 
