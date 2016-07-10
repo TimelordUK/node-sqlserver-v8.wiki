@@ -49,16 +49,48 @@ Ensure the module has been <a href="#install">installed</a> first.
 
 A standard connection string can be used to open a connection to the database. Note that in the example below a trusted connection is used and hence authentication is based on the windows login ID used for executing the instance of Node JS.   You can also use a connection string where user and password is specified using a SQL Server account.
 
+use the sql.open function :-
+
 ```javascript
-	var sql = require('msnodesqlv8');
-
+var sql = require('msnodesqlv8');
+function connect() {
 	var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
-
     sql.open(connStr, function (err, conn) {
-        assert.ifError(err);
+    	assert.ifError(err);
         // connection is now ready to use.
     });
+}
 ```
+
+A Timeout in seconds can be specified to hand into the driver :-
+
+```javascript
+var sql = require('msnodesqlv8');
+function connect_timeout() {
+    var co = {
+        conn_str: connStr,
+        conn_timeout: 2 // specified in seconds.
+    };
+    sql.open(co, function (err, conn) {
+        if (err) {
+            console.log(err);
+            return;
+        }
+    });
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
