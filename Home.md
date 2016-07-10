@@ -268,3 +268,131 @@ function employee() {
     });
 }
 ```
+<a name="tables" />
+## Tables
+
+The connection table manager can be useful in interacting with a single table :-
+
+```javascript
+var tm = conn.tableMgr();
+```
+
+to interact with a specific table, first invoke bind and provide a callback which will be invoked when the manager is ready :-
+
+```javascript
+tm.bind('Employee', onBind);
+```
+
+now insert some rows into the table.
+
+```javascript
+function onBind(bulkMgr) {
+	// get an array of objects represented by the bound table.
+	var parsedJSON = helper.getJSON();
+	bulkMgr.insertRows(parsedJSON, insertDone);
+}
+```
+
+note that this is achieved with a single transaction to the server as memory is resrved for the entire insert, hence this can save network overhead of individual insert statements.
+
+updates can also be sent against a set of rows in one transaction. For example, update coumn ModifiedDate based on primary key BusinessEntityID :-
+
+```javascript
+function insertDone(err, res) {
+	assert.ifError(err);
+	assert(res.length == 0);
+	var newDate = new Date("2015-01-01T00:00:00.000Z");
+	var modifications = [];
+	parsedJSON.forEach(function(emp) {
+		emp.ModifiedDate = newDate;
+		modifications.push( {
+        	BusinessEntityID : emp.BusinessEntityID,
+			ModifiedDate : newDate
+        });
+    });
+	var updateCols = [];
+	updateCols.push({
+		name : 'ModifiedDate'
+	});
+	bulkMgr.setUpdateCols(updateCols);
+	bulkMgr.updateRows(modifications, updateDone);
+}
+```
+Note in the above example, the modified vector from parsedJSON could also be sent to the driver for the update.  The method setUpdateCols is required to indicate which columns are being modified.
+
+The summary can be used to re-assign all updateable columns :-
+
+```javascript
+function updateDone(err, res) {
+	assert.ifError(err);
+	assert(res.length == 0);
+	var summary = bulkMgr.getSummary();
+	bulkMgr.setUpdateCols(summary.assignableColumns);
+}
+```
+
+A batch size can be specified where the input vector is split and submitted in sets of that batch size.
+
+```javascript
+bulkMgr.setBatchSize(batchSize);
+```
+
+Rows can also be fetched based for example on primary key :-
+
+```javascript
+function insertDone(err, res) {
+	assert.ifError(err);
+	var keys = extractKey(parsedJSON, 'LoginID');
+	bulkMgr.selectRows(keys, bulkDone);
+}
+```
+
+Where non primary key selects are required, use the setWhereCols function :-
+
+```javascript
+function insertDone(err, res) {
+	assert.ifError(err);
+	var whereCols = [];
+	whereCols.push({
+		name : 'LoginID'
+	});
+	var parsedJSON = helper.getJSON();
+	var keys = extractKey(parsedJSON, 'LoginID');
+	bulkMgr.setWhereCols(whereCols);
+	bulkMgr.selectRows(keys, bulkDone);
+}
+```
+
+Rows can also be deleted based on the where condition :-
+
+```javascript
+function insertDone(err, res) {
+	assert.ifError(err);
+	var whereCols = [];
+	whereCols.push({
+		name : 'LoginID'
+	});
+	var parsedJSON = helper.getJSON();
+	var keys = extractKey(parsedJSON, 'LoginID');
+	bulkMgr.setWhereCols(whereCols);
+    bulkMgr.deleteRows(results, bulkDone);
+}
+```
+# summary of table manager api.
+
+In summary, the table manager can help when interacting with individual tables by allowing objects to be inserted, updated, deleted and selected.
+
+```javascript
+bulkMgr.insertRows([], cb); // bulk insert objects.
+bulkMgr.selectRows([], cb); // select based on where columns.
+bulkMgr.deleteRows([], cb); // delete based on where columns.
+bulkMgr.updateRows([], cb); // update based on where columns.
+
+bulkMgr.setBatchSize(batchSize); // submit vector in batches to server.
+bulkMgr.setWhereCols([]); // set the where condition for select,delete and update.
+bulkMgr.setUpdateCols([]); // set which columns will be updated from input vector.
+
+bulkMgr.getMeta(); // obtain interesting information for bound table.
+bulkMgr.columns(); // all columns for the table.
+bulkMgr.getSummary(); // gives sql signatures for the table.
+```
