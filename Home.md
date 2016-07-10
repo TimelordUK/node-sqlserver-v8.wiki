@@ -5,7 +5,7 @@
 1. <a href="#install">How to install</a>
 1. <a href="#api">API</a>
 1. <a href="#connecting">Connecting</a>
-1. <a href="#procs">Stored procedures</a>
+1. <a href="#procs">Executing stored procedures</a>
 1. <a href="#tables">Tables</a>
 1. <a href="#prepared">Prepared statements</a>
 1. <a href="#examples">Examples</a>
@@ -80,8 +80,39 @@ function connect_timeout() {
 }
 ```
 
+<a name="procs" />
+## Executing stored procedures
 
+assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output paramater.
 
+```sql
+USE [scratch]
+CREATE PROCEDURE [dbo].[test_sp_get_int_int](
+@num1 INT,
+@num2 INT,
+@num3 INT OUTPUT
+)AS
+BEGIN
+   SET @num3 = @num1 + @num2
+   RETURN 99;
+END
+GO
+```
+
+with a connection <a href="#connecting">opened</a>, the stored procedure manager can be used to execute :-
+
+```javascript
+function exec_proc(conn) {
+		pm.callproc('test_sp_get_int_int', [10, 5], function(err, results, output) {
+		var expected = [99, 15];
+		assert.deepEqual(output, expected, "results didn't match");
+    });
+}
+```
+
+The return value will always be the first member of the output vector.  In this case that value has been assigned 99.  Each outut parameter in order will then appear, in this case we have the sum of the input paramaters 10, 5.
+
+On first invocation, the procedure manager will ask the server to return the meta data associated with the procedure.   This information is cached and used on subsequent calls.  The information is held alongside that connection in the library and hence will be lost each time the connection is closed.
 
 
 
