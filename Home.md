@@ -121,6 +121,18 @@ The return value will always be the first member of the output vector.  In this 
 
 On first invocation, the procedure manager will ask the server to return the meta data associated with the procedure.   This information is cached and used on subsequent calls.  The information is held alongside that connection in the library and hence will be lost each time the connection is closed.
 
+Where no paramaters are required, simply omit the array and provide name and callback function only :-
+
+```javascript
+pm.callproc('test_no_param', function(err, results, output) {
+});
+```
+
+A global timeout can be given in seconds to the procedure manager which will be sent to the driver on every call made through it.  Hence an error will be raised should the procedure not complete within the allocated time.
+
+```javascript
+pm.setTimeout(2);
+```
 
 
 
