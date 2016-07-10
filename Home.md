@@ -5,6 +5,7 @@
 1. <a href="#install">How to install</a>
 1. <a href="#api">API</a>
 1. <a href="#connecting">Connecting</a>
+1. <a href="#query">Query</a>
 1. <a href="#procs">Executing stored procedures</a>
 1. <a href="#tables">Tables</a>
 1. <a href="#prepared">Prepared statements</a>
@@ -196,14 +197,74 @@ var id = ps.getId();  // unique integer reprenting statement
 
 There are some more examples in the test file prepared.js.
 
+<a name="query" />
+## Query
 
+for adhoc queries, a connection can opened, sql submitted and results collected all in one call.  The driver will close the connection when completed :-
 
+```javascript
+function connectQuery() {
+	var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
+    sql.query(connStr, q, ['node is great'], function (err, res) {
+        assert.ifError(err);
+        console.log(res);
+    });
+}
+```
+If the client will be submitting many queries within close proximity of time, it is probably better to open a connection explicitly.  This connection can then be used to make may calls.  This will generally be more efficient but will hold a connection to database open for the lifetime of the client.  Holding many connections can impact overall performance.   The design to use is thereore dependent on requirements.
 
+```javascript
+function openQuery() {
+    sql.open(connStr, function (err, conn) {
+        assert.ifError(err);
+        var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
+        conn.query(q, ['node is great'], function (err, res) {
+            assert.ifError(err);
+            console.log(res);
+        });
+    });
+}
+```
 
+Where required, a timeout in seconds can be specified for a specific query.  In this case, an error will be raised should the query not return within the allocated period.
 
+```javascript
+function timeout() {
+    sql.open(connStr, function (err, conn) {
+        var queryObj = {
+            query_str: "waitfor delay \'00:00:10\';",
+            query_timeout: 2
+        };
 
+        conn.query(queryObj, function (err, res) {
+            assert(err != null);
+            assert(err.message.indexOf('Query timeout expired') > 0);
+        });
+    })
+}
+```
+# query() vs queryRaw()
+If the query() function is used on the API, the raw row results returned by the database are converted to javascript objects such that an array of objects are returned, where each in the array represents a single row.
 
+however, raw rows can be fetched where an object is returned thus :-
 
+```javascript
+{
+	meta: [],
+    rows []
+}
+```
 
+this is illustrated below where res.rows would be an array of arrays where each sub array contains each column.
 
-
+```javascript
+function employee() {
+    sql.open(connStr, function (err, conn) {
+        conn.queryRaw("select * from Employee", function (err, res) {
+            console.log(b);
+            assert.ifError(err);
+            console.log(res);
+        });
+    });
+}
+```
