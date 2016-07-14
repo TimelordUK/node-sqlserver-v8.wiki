@@ -1,5 +1,7 @@
 # **NODE-SQLSERVER-V8**
 
+- this WIKI is a work in progress, work will continue on it over the coming weeks!
+
 1. <a href="#what">What is this library for?</a>
 1. <a href="#platforms">What Platforms does it support?</a>
 1. <a href="#install">How to install</a>
@@ -397,7 +399,6 @@ bulkMgr.columns(); // all columns for the table.
 bulkMgr.getSummary(); // gives sql signatures for the table.
 ```
 
-
 <a name="examples" />
 ## what is easiest way to see library being used.?
 
@@ -425,7 +426,6 @@ sqllocaldb info node
 The create command is only required to be run once. Next, if not already installed, download SQLManagementStudio_x64_ENU.exe from same location (or x86 for 32 bit platforms). If you do any work at all with SQL server this is a suberb and inavluable full featured IDE to develop and run SQL.
 
 using the connection details provided by info, you should be able to connect to the database instaance.  Create a database for use with the demo and your own development. This can be done in the IDE by right cicking on Databases and selecting New Database.
-
 
 Note, some uselful commands are shown [here](http://stackoverflow.com/questions/14153509/how-to-prevent-sql-server-localdb-auto-shutdown) which prevents your local sql server instance from shutting down within a period of inactivity.  Very useful during periods of development.
 
