@@ -8,6 +8,7 @@
 1. <a href="#api">API</a>
 1. <a href="#connecting">Connecting</a>
 1. <a href="#query">Query</a>
+1. <a href="#events">Events</a>
 1. <a href="#procs">Executing stored procedures</a>
 1. <a href="#tables">Tables</a>
 1. <a href="#prepared">Prepared statements</a>
@@ -270,6 +271,45 @@ function employee() {
     });
 }
 ```
+<a name="events" />
+## subscribing to driver events.
+
+When executing a query, certain events will be raised by the driver as it progresses. These events can be useful for debugging or drilling into performance measurements.  The examples below show how to subscribe to these events.
+
+```javascript
+var s = "select top 1 id, name, type, crdate from sysobjects so where so.type='U'";
+console.log(s);
+var q = conn.query(s, function (err, res) {
+	assert.ifError(err);
+	console.log("res.length = " + res.length);
+	console.log(res);
+});
+
+q.on('meta', function(meta) {
+	console.log('meta[0].name = ' + meta[0].name);
+});
+
+q.on('column', function(col) {
+	console.log('column = ' + col);
+});
+
+q.on('rowcount', function(count) {
+	console.log('rowcount = ' + count);
+});
+
+q.on('row', function(row) {
+	console.log('row = ' + row);
+});
+
+q.on('done', function() {
+	console.log('done');
+});
+
+q.on('error', function(err) {
+	console.log(err);
+});
+```
+
 <a name="tables" />
 ## Tables
 
