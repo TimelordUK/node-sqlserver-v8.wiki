@@ -420,6 +420,26 @@ function insertDone(err, res) {
     bulkMgr.deleteRows(results, bulkDone);
 }
 ```
+
+Note, that the table mananger can be used along with prepared statements such as below where the table manager is used to fetch column data for a table, and then a prepared statement used against the generated select signature.
+
+```javascript
+// use the select signature to construct a prepared query.
+function(async_done) {
+	var summary = bulkMgr.getSummary();
+	console.log(summary.select_signature);
+	console.log("prepare the above statement.");
+	var select = summary.select_signature;
+	conn.prepare(select, function(err, ps) {
+		assert.ifError(err);
+		ps.preparedQuery([1], function(err, res) {
+			assert.ifError(err);
+			assert.check(res.length == 1);
+			async_done();
+		});
+    });
+}
+```
 # summary of table manager api.
 
 In summary, the table manager can help when interacting with individual tables by allowing objects to be inserted, updated, deleted and selected.
@@ -438,6 +458,9 @@ bulkMgr.getMeta(); // obtain interesting information for bound table.
 bulkMgr.columns(); // all columns for the table.
 bulkMgr.getSummary(); // gives sql signatures for the table.
 ```
+
+
+
 
 <a name="examples" />
 ## what is easiest way to see library being used.?
