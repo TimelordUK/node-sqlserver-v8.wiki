@@ -251,11 +251,11 @@ however, raw rows can be fetched where an object is returned thus :-
 ```javascript
 {
 	meta: [],
-    rows []
+    rows: []
 }
 ```
 
-this is illustrated below where res.rows would be an array of arrays where each sub array contains each column.
+this is illustrated below where `res.rows` would be an array of arrays where each sub array contains each column.
 
 ```javascript
 function employee() {
@@ -396,3 +396,44 @@ bulkMgr.getMeta(); // obtain interesting information for bound table.
 bulkMgr.columns(); // all columns for the table.
 bulkMgr.getSummary(); // gives sql signatures for the table.
 ```
+
+
+<a name="examples" />
+## what is easiest way to see library being used.?
+
+[mssql-demo.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/mssql-demo.js)
+
+The demo file is a pretty good place to see many of the features being used.
+
+make sure an instance of database is available to connect too.  Edit the connection with the appropriate string.
+
+from command line, navigate to where the npm module has been installed :-
+
+```javascript
+admin@DESKTOP MINGW64 ~/dev/js/test/node_modules/node-sqlserver-v8 (master)
+$ node mssql-demo.js
+```
+The demo is divided into a set of distinct areas.  Open the file, look for the `var demos` array and edit down to 1 or more tests to focus on a particular area.  Hopefully the demo file provides some snippets which can be copied for use in your own programs.
+
+If no SQL server instance is avaialble to connect too, or indeed simply as an excellent test environment [sqllocaldb](https://www.microsoft.com/en-in/download/details.aspx?id=42299&WT.mc_id=rss_alldownloads_devresources&wa=wsignin1.0) is highly recommended. Select SqlLocalDB.msi and install.  Once complete, from a command shell prompt (cmd), use the following commands :-
+
+```javascript
+sqllocaldb create node
+sqllocaldb start node
+sqllocaldb info node
+```
+The create command is only required to be run once. Next, if not already installed, download SQLManagementStudio_x64_ENU.exe from same location (or x86 for 32 bit platforms). If you do any work at all with SQL server this is a suberb and inavluable full featured IDE to develop and run SQL.
+
+using the connection details provided by info, you should be able to connect to the database instaance.  Create a database for use with the demo and your own development. This can be done in the IDE by right cicking on Databases and selecting New Database.
+
+
+Note, some uselful commands are shown [here](http://stackoverflow.com/questions/14153509/how-to-prevent-sql-server-localdb-auto-shutdown) which prevents your local sql server instance from shutting down within a period of inactivity.  Very useful during periods of development.
+
+
+
+
+
+
+
+
+
