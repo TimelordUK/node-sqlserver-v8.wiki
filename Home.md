@@ -492,11 +492,10 @@ using the connection details provided by info, you should be able to connect to 
 
 Note, some uselful commands are shown [here](http://stackoverflow.com/questions/14153509/how-to-prevent-sql-server-localdb-auto-shutdown) which prevents your local sql server instance from shutting down within a period of inactivity.  Very useful during periods of development.
 
+if you wih to run a unit test through an IDE, then the following file :-
 
+[runtest.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/runtest.js)
 
-
-
-
-
+provides a sinmple start point.  Simply change the test run to whichever you require such as [query.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/test/query.js)
 
 
