@@ -188,7 +188,7 @@ function employeePrepare(done) {
 }
 ```
 
-The prepared statement can be used until the poing the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once finished with, the free function is called.
+The prepared statement can be used until the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once the statement is finished with, the free function is called. A collection of the most frequently called statements can be collected by a client into a useful object for use throughout the application.
 
 Some helper functions are avaialble for each prepared statement :-
 
