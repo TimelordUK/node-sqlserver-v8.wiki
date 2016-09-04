@@ -1,4 +1,4 @@
-# **NODE-SQLSERVER-V8**
+## NODE-SQLSERVER-V8 ##
 
 - this WIKI is a work in progress, work will continue on it over the coming weeks!
 
@@ -15,11 +15,10 @@
 1. <a href="#examples">Examples</a>
 1. <a href="#testing">Testing</a>
 1. <a href="#compiling">Compiling the src code</a>
-1. <a href="#setup">Setup a development environment</a>
+1. <a href="#setup">Setup a development environment</a> 
 
-
-<a name="what" />
-## What is this library for?
+<a name="what"></a>
+### What is this library for? ###
 
 This wiki describes [NodeJS](https://nodejs.org) npm module [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8).  It has been forked from the Microsoft SQL server odbc module msnodesql and has been reworked to be compatible with later versions of Node.   New features are being introduced.
 
@@ -30,13 +29,13 @@ The module is a mixture of C++ and javascript.  Compiled binaries are supplied, 
 Please give the module a try and feel free to offer suggestions for improvement.
 
 
-<a name="platforms" />
-## What Platforms does it support?
+<a name="platforms"></a>
+### What Platforms does it support? ###
 
 [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5 and 6. [download node here](https://nodejs.org/en/download/). Binaries are currently provided for 0.12.x     [previous node releases](https://nodejs.org/en/download/releases/) but focus is on compatibility with later versions of Node.
 
-<a name="install" />
-## How to install?
+<a name="install"></a>
+### How to install? ###
 
 ensure you have an up to date version of node intalled on your computer first :-
 
@@ -46,8 +45,8 @@ to use the code in your node javascript having installed :-
 
 	var sql = require('msnodesqlv8');
 
-<a name="connecting" />
-## How to connect to a database.
+<a name="connecting"></a>
+### How to connect to a database. ###
 
 Ensure the module has been <a href="#install">installed</a> first.
 
@@ -55,70 +54,69 @@ A standard connection string can be used to open a connection to the database. N
 
 use the sql.open function :-
 
-```javascript
-var sql = require('msnodesqlv8');
-function connect() {
-	var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
-    sql.open(connStr, function (err, conn) {
-    	assert.ifError(err);
-        // connection is now ready to use.
-    });
-}
-```
+	var sql = require('msnodesqlv8');
+	function connect() {
+		var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
+    	sql.open(connStr, function (err, conn) {
+    		assert.ifError(err);
+        	// connection is now ready to use.
+    	});
+	}
 
 A Timeout in seconds can be specified to hand into the driver :-
 
-```javascript
-var sql = require('msnodesqlv8');
-function connect_timeout() {
-    var co = {
-        conn_str: connStr,
-        conn_timeout: 2 // specified in seconds.
-    };
-    sql.open(co, function (err, conn) {
-        if (err) {
-            console.log(err);
-            return;
-        }
-    });
-}
-```
+	var sql = require('msnodesqlv8');
+	function connect_timeout() {
+    	var co = {
+        	conn_str: connStr,
+        	conn_timeout: 2 // specified in seconds.
+    	};
+    	sql.open(co, function (err, conn) {
+        	if (err) {
+            	console.log(err);
+            	return;
+        	}
+    	});
+	}
 
-<a name="procs" />
-## Executing stored procedures
+
+<a name="procs"></a>
+### Executing stored procedures ###
 
 use the connection procedure manager to execute stored procedures.
 
-```javascript
-var pm = conn.procedureMgr();
-```
+	var pm = conn.procedureMgr();
+
 
 assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output paramater.
 
 ```sql
-USE [scratch]
-CREATE PROCEDURE [dbo].[test_sp_get_int_int](
-@num1 INT,
-@num2 INT,
-@num3 INT OUTPUT
-)AS
-BEGIN
-   SET @num3 = @num1 + @num2
-   RETURN 99;
-END
-GO
+
+	USE [scratch]
+	CREATE PROCEDURE [dbo].[test_sp_get_int_int](
+	@num1 INT,
+	@num2 INT,
+	@num3 INT OUTPUT
+	)AS
+		BEGIN
+   		SET @num3 = @num1 + @num2
+   		RETURN 99;
+	END
+	GO
 ```
 
 with a connection <a href="#connecting">opened</a>, the stored procedure manager can be used to execute :-
 
 ```javascript
-function exec_proc(conn) {
+
+	function exec_proc(conn) {
         var pm = conn.procedureMgr();
 		pm.callproc('test_sp_get_int_int', [10, 5], function(err, results, output) {
-		var expected = [99, 15];
-		assert.deepEqual(output, expected, "results didn't match");
-    });
-}
+			var expected = [99, 15];
+			assert.deepEqual(output, expected, "results didn't match");
+    	});
+	}
+
 ```
 
 The return value will always be the first member of the output vector.  In this case that value has been assigned 99.  Each outut parameter in order will then appear, in this case we have the sum of the input paramaters 10, 5.
@@ -128,32 +126,38 @@ On first invocation, the procedure manager will ask the server to return the met
 If you wish to see what information is stored for a procedure without actually executing it, the describe function may help.  It will callback with the associatd meta data showing parameters and sql signature used to invoke the procedure.
 
 ```javascript
-function describe() {
-    sql.open(connStr, function (err, conn) {
-        assert.ifError(err);
-        var pm = conn.procedureMgr();
-        pm.describe('test_sp_get_int_int', function (meta) {
-            console.log(meta);
-        });
-    });
-}
+
+	function describe() {
+    	sql.open(connStr, function (err, conn) {
+        	assert.ifError(err);
+        	var pm = conn.procedureMgr();
+        	pm.describe('test_sp_get_int_int', function (meta) {
+            	console.log(meta);
+        	});
+    	});
+	}
+
 ```
 
 Where no paramaters are required, simply omit the array and provide name and callback function only :-
 
 ```javascript
-pm.callproc('test_no_param', function(err, results, output) {
-});
+
+	pm.callproc('test_no_param', function(err, results, output) {
+	});
+
 ```
 
 A global timeout can be given in seconds to the procedure manager which will be sent to the driver on every call made through it.  Hence an error will be raised should the procedure not complete within the allocated time.
 
 ```javascript
-pm.setTimeout(2);
+
+	pm.setTimeout(2);
+
 ```
 
-<a name="prepared" />
-## Prepared Statements
+<a name="prepared"></a>
+### Prepared Statements ###
 
 If SQL statements are repeatedly executed many times during the execution of a node program, a user may choose to encapsulate some into stored procedures which are compiled server side.
 
@@ -163,29 +167,29 @@ Once a connection has been opened, the prepare function can be used to prepare a
 
 ```javascript
 
-function employeePrepare(done) {
-    var query =
-        `SELECT [ModifiedDate]
-        ,[BusinessEntityID]
-        ,[OrganizationNode]
-        ,[ModifiedDate]
-        FROM [scratch].[dbo].[Employee]
-        WHERE BusinessEntityID = ?`;
-
-    sql.open(connStr, function (err, conn) {
-        assert.ifError(err);
-        conn.prepare(query, function (e, ps) {
-            assert.ifError(err);
-            ps.preparedQuery([1], function(err, fetched) {
-                console.log(ps.getMeta());
-                console.log(fetched);
-                ps.free(function() {
-                    done();
-                })
-            });
-        });
-    });
-}
+	function employeePrepare(done) {
+	    var query =
+	        `SELECT [ModifiedDate]
+	        ,[BusinessEntityID]
+	        ,[OrganizationNode]
+	        ,[ModifiedDate]
+	        FROM [scratch].[dbo].[Employee]
+	        WHERE BusinessEntityID = ?`;
+	
+	    sql.open(connStr, function (err, conn) {
+	        assert.ifError(err);
+	        conn.prepare(query, function (e, ps) {
+	            assert.ifError(err);
+	            ps.preparedQuery([1], function(err, fetched) {
+	                console.log(ps.getMeta());
+	                console.log(fetched);
+	                ps.free(function() {
+	                    done();
+	                })
+	            });
+	        });
+	    });
+	}
 ```
 
 The prepared statement can be used until the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once the statement is finished with, the free function is called. A collection of the most frequently called statements can be collected by a client into a useful object for use throughout the application.
@@ -193,125 +197,139 @@ The prepared statement can be used until the free function is invoked.  This cal
 Some helper functions are avaialble for each prepared statement :-
 
 ```javascript
-var meta = ps.getMeta(); // column meta data reserved in driver
-var sql = ps.getSignature(); // the sql used to create prepared statement.
-var id = ps.getId();  // unique integer reprenting statement
+
+	var meta = ps.getMeta(); // column meta data reserved in driver
+	var sql = ps.getSignature(); // the sql used to create prepared statement.
+	var id = ps.getId();  // unique integer reprenting statement
+
 ```
 
 There are some more examples in the test file prepared.js.
 
-<a name="query" />
-## Query
+<a name="query"></a>
+### Query ###
 
 for adhoc queries, a connection can opened, sql submitted and results collected all in one call.  The driver will close the connection when completed :-
 
 ```javascript
-function connectQuery() {
-	var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
-    sql.query(connStr, q, ['node is great'], function (err, res) {
-        assert.ifError(err);
-        console.log(res);
-    });
-}
+
+	function connectQuery() {
+		var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
+	    sql.query(connStr, q, ['node is great'], function (err, res) {
+	        assert.ifError(err);
+	        console.log(res);
+	    });
+	}
+
 ```
 If the client will be submitting many queries within close proximity of time, it is probably better to open a connection explicitly.  This connection can then be used to make may calls.  This will generally be more efficient but will hold a connection to database open for the lifetime of the client.  Holding many connections can impact overall performance.   The design to use is thereore dependent on requirements.
 
 ```javascript
-function openQuery() {
-    sql.open(connStr, function (err, conn) {
-        assert.ifError(err);
-        var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
-        conn.query(q, ['node is great'], function (err, res) {
-            assert.ifError(err);
-            console.log(res);
-        });
-    });
-}
+
+	function openQuery() {
+	    sql.open(connStr, function (err, conn) {
+	        assert.ifError(err);
+	        var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
+	        conn.query(q, ['node is great'], function (err, res) {
+	            assert.ifError(err);
+	            console.log(res);
+	        });
+	    });
+	}
+
 ```
 
 Where required, a timeout in seconds can be specified for a specific query.  In this case, an error will be raised should the query not return within the allocated period.
 
 ```javascript
-function timeout() {
-    sql.open(connStr, function (err, conn) {
-        var queryObj = {
-            query_str: "waitfor delay \'00:00:10\';",
-            query_timeout: 2
-        };
 
-        conn.query(queryObj, function (err, res) {
-            assert(err != null);
-            assert(err.message.indexOf('Query timeout expired') > 0);
-        });
-    })
-}
+	function timeout() {
+	    sql.open(connStr, function (err, conn) {
+	        var queryObj = {
+	            query_str: "waitfor delay \'00:00:10\';",
+	            query_timeout: 2
+	        };
+	
+	        conn.query(queryObj, function (err, res) {
+	            assert(err != null);
+	            assert(err.message.indexOf('Query timeout expired') > 0);
+	        });
+	    })
+	}
+
 ```
-# query() vs queryRaw()
+### query() vs queryRaw() ###
 If the query() function is used on the API, the raw row results returned by the database are converted to javascript objects such that an array of objects are returned, where each in the array represents a single row.
 
 however, raw rows can be fetched where an object is returned thus :-
 
 ```javascript
-{
-	meta: [],
-    rows: []
-}
+
+	{
+		meta: [],
+	    rows: []
+	}
+
 ```
 
 this is illustrated below where `res.rows` would be an array of arrays where each sub array contains each column.
 
 ```javascript
-function employee() {
-    sql.open(connStr, function (err, conn) {
-        conn.queryRaw("select * from Employee", function (err, res) {
-            console.log(b);
-            assert.ifError(err);
-            console.log(res);
-        });
-    });
-}
+
+	function employee() {
+	    sql.open(connStr, function (err, conn) {
+	        conn.queryRaw("select * from Employee", function (err, res) {
+	            console.log(b);
+	            assert.ifError(err);
+	            console.log(res);
+	        });
+	    });
+	}
+
 ```
-<a name="events" />
+<a name="events"></a>
 ## subscribing to driver events.
 
 When executing a query, certain events will be raised by the driver as it progresses. These events can be useful for debugging or drilling into performance measurements.  The examples below show how to subscribe to these events.
 
 ```javascript
-var s = "select top 1 id, name, type, crdate from sysobjects so where so.type='U'";
-console.log(s);
-var q = conn.query(s, function (err, res) {
-	assert.ifError(err);
-	console.log("res.length = " + res.length);
-	console.log(res);
-});
 
-q.on('meta', function(meta) {
-	console.log('meta[0].name = ' + meta[0].name);
-});
+	var s = "select top 1 id, name, type, crdate from sysobjects so where so.type='U'";
+	console.log(s);
+	var q = conn.query(s, function (err, res) {
+		assert.ifError(err);
+		console.log("res.length = " + res.length);
+		console.log(res);
+	});
+	
+	q.on('meta', function(meta) {
+		console.log('meta[0].name = ' + meta[0].name);
+	});
+	
+	q.on('column', function(col) {
+		console.log('column = ' + col);
+	});
+	
+	q.on('rowcount', function(count) {
+		console.log('rowcount = ' + count);
+	});
+	
+	q.on('row', function(row) {
+		console.log('row = ' + row);
+	});
+	
+	q.on('done', function() {
+		console.log('done');
+	});
+	
+	q.on('error', function(err) {
+		console.log(err);
+	});
 
-q.on('column', function(col) {
-	console.log('column = ' + col);
-});
-
-q.on('rowcount', function(count) {
-	console.log('rowcount = ' + count);
-});
-
-q.on('row', function(row) {
-	console.log('row = ' + row);
-});
-
-q.on('done', function() {
-	console.log('done');
-});
-
-q.on('error', function(err) {
-	console.log(err);
-});
 ```
 
-<a name="tables" />
-## Tables
+<a name="tables"></a>
+### Tables ###
 
 The connection table manager can be useful in interacting with a single table :-
 
@@ -328,11 +346,12 @@ tm.bind('Employee', onBind);
 now insert some rows into the table.
 
 ```javascript
-function onBind(bulkMgr) {
-	// get an array of objects represented by the bound table.
-	var parsedJSON = helper.getJSON();
-	bulkMgr.insertRows(parsedJSON, insertDone);
-}
+
+	function onBind(bulkMgr) {
+		// get an array of objects represented by the bound table.
+		var parsedJSON = helper.getJSON();
+		bulkMgr.insertRows(parsedJSON, insertDone);
+	}
 ```
 
 note that this is achieved with a single transaction to the server as memory is resrved for the entire insert, hence this can save network overhead of individual insert statements.
@@ -340,129 +359,132 @@ note that this is achieved with a single transaction to the server as memory is 
 updates can also be sent against a set of rows in one transaction. For example, update coumn ModifiedDate based on primary key BusinessEntityID :-
 
 ```javascript
-function insertDone(err, res) {
-	assert.ifError(err);
-	assert(res.length == 0);
-	var newDate = new Date("2015-01-01T00:00:00.000Z");
-	var modifications = [];
-	parsedJSON.forEach(function(emp) {
-		emp.ModifiedDate = newDate;
-		modifications.push( {
-        	BusinessEntityID : emp.BusinessEntityID,
-			ModifiedDate : newDate
-        });
-    });
-	var updateCols = [];
-	updateCols.push({
-		name : 'ModifiedDate'
-	});
-	bulkMgr.setUpdateCols(updateCols);
-	bulkMgr.updateRows(modifications, updateDone);
-}
+
+	function insertDone(err, res) {
+		assert.ifError(err);
+		assert(res.length == 0);
+		var newDate = new Date("2015-01-01T00:00:00.000Z");
+		var modifications = [];
+		parsedJSON.forEach(function(emp) {
+			emp.ModifiedDate = newDate;
+			modifications.push( {
+	        	BusinessEntityID : emp.BusinessEntityID,
+				ModifiedDate : newDate
+	        });
+	    });
+		var updateCols = [];
+		updateCols.push({
+			name : 'ModifiedDate'
+		});
+		bulkMgr.setUpdateCols(updateCols);
+		bulkMgr.updateRows(modifications, updateDone);
+	}
 ```
 Note in the above example, the modified vector from parsedJSON could also be sent to the driver for the update.  The method setUpdateCols is required to indicate which columns are being modified.
 
 The summary can be used to re-assign all updateable columns :-
 
 ```javascript
-function updateDone(err, res) {
-	assert.ifError(err);
-	assert(res.length == 0);
-	var summary = bulkMgr.getSummary();
-	bulkMgr.setUpdateCols(summary.assignableColumns);
-}
+
+	function updateDone(err, res) {
+		assert.ifError(err);
+		assert(res.length == 0);
+		var summary = bulkMgr.getSummary();
+		bulkMgr.setUpdateCols(summary.assignableColumns);
+	}
 ```
 
 A batch size can be specified where the input vector is split and submitted in sets of that batch size.
 
-```javascript
-bulkMgr.setBatchSize(batchSize);
-```
+	bulkMgr.setBatchSize(batchSize);
 
 Rows can also be fetched based for example on primary key :-
 
 ```javascript
-function insertDone(err, res) {
-	assert.ifError(err);
-	var keys = extractKey(parsedJSON, 'LoginID');
-	bulkMgr.selectRows(keys, bulkDone);
-}
+
+	function insertDone(err, res) {
+		assert.ifError(err);
+		var keys = extractKey(parsedJSON, 'LoginID');
+		bulkMgr.selectRows(keys, bulkDone);
+	}
 ```
 
 Where non primary key selects are required, use the setWhereCols function :-
 
 ```javascript
-function insertDone(err, res) {
-	assert.ifError(err);
-	var whereCols = [];
-	whereCols.push({
-		name : 'LoginID'
-	});
-	var parsedJSON = helper.getJSON();
-	var keys = extractKey(parsedJSON, 'LoginID');
-	bulkMgr.setWhereCols(whereCols);
-	bulkMgr.selectRows(keys, bulkDone);
-}
+
+	function insertDone(err, res) {
+		assert.ifError(err);
+		var whereCols = [];
+		whereCols.push({
+			name : 'LoginID'
+		});
+		var parsedJSON = helper.getJSON();
+		var keys = extractKey(parsedJSON, 'LoginID');
+		bulkMgr.setWhereCols(whereCols);
+		bulkMgr.selectRows(keys, bulkDone);
+	}
 ```
 
 Rows can also be deleted based on the where condition :-
 
 ```javascript
-function insertDone(err, res) {
-	assert.ifError(err);
-	var whereCols = [];
-	whereCols.push({
-		name : 'LoginID'
-	});
-	var parsedJSON = helper.getJSON();
-	var keys = extractKey(parsedJSON, 'LoginID');
-	bulkMgr.setWhereCols(whereCols);
-    bulkMgr.deleteRows(results, bulkDone);
-}
+
+	function insertDone(err, res) {
+		assert.ifError(err);
+		var whereCols = [];
+		whereCols.push({
+			name : 'LoginID'
+		});
+		var parsedJSON = helper.getJSON();
+		var keys = extractKey(parsedJSON, 'LoginID');
+		bulkMgr.setWhereCols(whereCols);
+	    bulkMgr.deleteRows(results, bulkDone);
+	}
 ```
 
 Note, that the table mananger can be used along with prepared statements such as below where the table manager is used to fetch column data for a table, and then a prepared statement used against the generated select signature.
 
 ```javascript
-// use the select signature to construct a prepared query.
-function(async_done) {
-	var summary = bulkMgr.getSummary();
-	console.log(summary.select_signature);
-	console.log("prepare the above statement.");
-	var select = summary.select_signature;
-	conn.prepare(select, function(err, ps) {
-		assert.ifError(err);
-		ps.preparedQuery([1], function(err, res) {
+
+	// use the select signature to construct a prepared query.
+	function(async_done) {
+		var summary = bulkMgr.getSummary();
+		console.log(summary.select_signature);
+		console.log("prepare the above statement.");
+		var select = summary.select_signature;
+		conn.prepare(select, function(err, ps) {
 			assert.ifError(err);
-			assert.check(res.length == 1);
-			async_done();
-		});
-    });
-}
+			ps.preparedQuery([1], function(err, res) {
+				assert.ifError(err);
+				assert.check(res.length == 1);
+				async_done();
+			});
+	    });
+	}
 ```
-# summary of table manager api.
+### summary of table manager api. ###
 
 In summary, the table manager can help when interacting with individual tables by allowing objects to be inserted, updated, deleted and selected.
 
 ```javascript
-bulkMgr.insertRows([], cb); // bulk insert objects.
-bulkMgr.selectRows([], cb); // select based on where columns.
-bulkMgr.deleteRows([], cb); // delete based on where columns.
-bulkMgr.updateRows([], cb); // update based on where columns.
 
-bulkMgr.setBatchSize(batchSize); // submit vector in batches to server.
-bulkMgr.setWhereCols([]); // set the where condition for select,delete and update.
-bulkMgr.setUpdateCols([]); // set which columns will be updated from input vector.
-
-bulkMgr.getMeta(); // obtain interesting information for bound table.
-bulkMgr.columns(); // all columns for the table.
-bulkMgr.getSummary(); // gives sql signatures for the table.
+	bulkMgr.insertRows([], cb); // bulk insert objects.
+	bulkMgr.selectRows([], cb); // select based on where columns.
+	bulkMgr.deleteRows([], cb); // delete based on where columns.
+	bulkMgr.updateRows([], cb); // update based on where columns.
+	
+	bulkMgr.setBatchSize(batchSize); // submit vector in batches to server.
+	bulkMgr.setWhereCols([]); // set the where condition for select,delete and update.
+	bulkMgr.setUpdateCols([]); // set which columns will be updated from input vector.
+	
+	bulkMgr.getMeta(); // obtain interesting information for bound table.
+	bulkMgr.columns(); // all columns for the table.
+	bulkMgr.getSummary(); // gives sql signatures for the table.
 ```
 
 
-
-
-<a name="examples" />
+<a name="examples"></a>
 ## what is easiest way to see library being used.?
 
 [mssql-demo.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/mssql-demo.js)
@@ -474,18 +496,21 @@ make sure an instance of database is available to connect too.  Edit the connect
 from command line, navigate to where the npm module has been installed :-
 
 ```javascript
-admin@DESKTOP MINGW64 ~/dev/js/test/node_modules/node-sqlserver-v8 (master)
-$ node mssql-demo.js
+
+	admin@DESKTOP MINGW64 ~/dev/js/test/node_modules/node-sqlserver-v8 (master)
+	$ node mssql-demo.js
 ```
 The demo is divided into a set of distinct areas.  Open the file, look for the `var demos` array and edit down to 1 or more tests to focus on a particular area.  Hopefully the demo file provides some snippets which can be copied for use in your own programs.
 
 If no SQL server instance is avaialble to connect too, or indeed simply as an excellent test environment [sqllocaldb](https://www.microsoft.com/en-in/download/details.aspx?id=42299&WT.mc_id=rss_alldownloads_devresources&wa=wsignin1.0) is highly recommended. Select SqlLocalDB.msi and install.  Once complete, from a command shell prompt (cmd), use the following commands :-
 
 ```javascript
-sqllocaldb create node
-sqllocaldb start node
-sqllocaldb info node
+
+	sqllocaldb create node
+	sqllocaldb start node
+	sqllocaldb info node
 ```
+
 The create command is only required to be run once. Next, if not already installed, download SQLManagementStudio_x64_ENU.exe from same location (or x86 for 32 bit platforms). If you do any work at all with SQL server this is a suberb and inavluable full featured IDE to develop and run SQL.
 
 using the connection details provided by info, you should be able to connect to the database instaance.  Create a database for use with the demo and your own development. This can be done in the IDE by right cicking on Databases and selecting New Database.
