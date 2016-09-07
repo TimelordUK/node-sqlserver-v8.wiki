@@ -45,6 +45,81 @@ to use the code in your node javascript having installed :-
 
 	var sql = require('msnodesqlv8');
 
+
+<a name="api"></a>
+### the library API ###
+
+#### including library for use in node ####
+	var sql = require('msnodesqlv8');
+
+#### open a connection with standard connection string ####
+	sql.open(conn_str, function (err, conn) { });
+
+#### open a connection with timeout ####
+	sql.open( {conn_str : '', conn_timeout : 10}, function (err, conn) {});
+    
+#### close an open connection ####
+    conn.close(function () { });
+
+#### query an opened connection no input parameters. ####
+	var q = conn.query(sql, function (err, results) { });
+
+#### query an opened connection with input parameters ####
+	var q = conn.query(sql, [], function (err, results) { });
+
+#### adhoc query i.e. open, query, close, callback ####
+    sql.query(conn_str, q, [], function (err, results) { });
+
+#### query an opened connection with timeout ####
+	conn.query({query_str: '',query_timeout: 10}, function (err, results) {});
+
+#### prepare a reusable statement on an open connection ####
+    conn.prepare(select, function (err, ps) { });
+
+#### execute using prepared statement and input vector of parameters.
+    ps.preparedQuery([], function (err, res) { });
+
+#### free a prepared statement when no longer required. ####
+	ps.free(function () { });
+
+#### listening to query events ####
+    q.on('meta', function(meta) { });
+    q.on('column', function(col) { });
+    q.on('rowcount', function(count) { });
+    q.on('row', function(row) { });
+    q.on('done', function() { });
+    q.on('error', function(err) { });
+ 
+#### obtain procedure manager ####
+	var pm = conn.procedureMgr();
+
+#### invoke a stored procedure with input params. ####
+    pm.callproc(sp_name, [], function(err, results, output) { });
+
+#### obtain table manager ####
+	var tm = conn.tableMgr();
+
+#### bind the manager to a target table ####
+    tm.bind(table_name, function (bm) {});
+ 
+#### insert using bulk manager with array of objects ####
+    bm.insertRows([], function () {});
+
+#### select with array of designated keys ####
+    bm.selectRows([], function (err, res) {});
+
+#### delete rows with array of designated keys. ####
+    bm.deleteRows([], function () {});
+
+#### modify rows via designated keys ####
+    bm.updateRows([], function () {});
+
+#### change the set of update columns to be modified via updateRows #### 
+    bm.setUpdateCols(updateCols);
+
+#### return a summary object representing the bound table. ###
+	res = bm.getSummary();
+
 <a name="connecting"></a>
 ### How to connect to a database. ###
 
