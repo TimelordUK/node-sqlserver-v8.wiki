@@ -5,6 +5,7 @@
 1. <a href="#what">What is this library for?</a>
 1. <a href="#platforms">What Platforms does it support?</a>
 1. <a href="#install">How to install</a>
+1. <a href="#electron">Does this library support electron?</a>
 1. <a href="#api">API</a>
 1. <a href="#connecting">Connecting</a>
 1. <a href="#query">Query</a>
@@ -45,6 +46,10 @@ to use the code in your node javascript having installed :-
 
 	var sql = require('msnodesqlv8');
 
+<a name="electron"></a>
+### Does this library support electron? ###
+
+Yes.  [Electron](http://electron.atom.io/) is a framework for creating native applications with web technologies.  This library now ships with compiled binaries that are compatible with Electron. 
 
 <a name="api"></a>
 ### the library API ###
