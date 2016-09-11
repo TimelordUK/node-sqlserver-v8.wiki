@@ -1,9 +1,10 @@
 ## NODE-SQLSERVER-V8 ##
 
-- this WIKI is a work in progress, work will continue on it over the coming weeks!
+##### this WIKI is a work in progress, work will continue on it over the coming weeks! #####
 
 1. <a href="#what">What is this library for?</a>
 1. <a href="#platforms">What Platforms does it support?</a>
+1. <a href="#quality">Is the library production quality?</a>
 1. <a href="#install">How to install</a>
 1. <a href="#electron">Does this library support electron?</a>
 1. <a href="#api">API</a>
@@ -21,11 +22,11 @@
 <a name="what"></a>
 ### What is this library for? ###
 
-This wiki describes [NodeJS](https://nodejs.org) npm module [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8).  It has been forked from the Microsoft SQL server odbc module msnodesql and has been reworked to be compatible with later versions of Node.   New features are being introduced.
+This wiki describes [NodeJS](https://nodejs.org) npm module [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8).  It has been forked from the Microsoft SQL server ODBC module msnodesql and has been reworked to be compatible with later versions of Node.   New features are being introduced.
 
 This npm module will allow a windows instance of Node JS to connect to a SQL server database and submit SQL queries via a javascript api.
 
-The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quicly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a superset of existing functionality.
+The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quickly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a superset of existing functionality.
 
 Please give the module a try and feel free to offer suggestions for improvement.
 
@@ -35,10 +36,15 @@ Please give the module a try and feel free to offer suggestions for improvement.
 
 [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5 and 6. [download node here](https://nodejs.org/en/download/). Binaries are currently provided for 0.12.x     [previous node releases](https://nodejs.org/en/download/releases/) but focus is on compatibility with later versions of Node.
 
+<a name="quality"></a>
+### Is the library production quality? ###
+
+The library is subjected to extensive testing in continuous test cycles to ensure stability and accuracy.  It is being used in production environments. 
+
 <a name="install"></a>
 ### How to install? ###
 
-ensure you have an up to date version of node intalled on your computer first :-
+ensure you have an up to date version of node installed on your computer first :-
 
 	npm install msnodesqlv8
 
@@ -168,7 +174,7 @@ use the connection procedure manager to execute stored procedures.
 	var pm = conn.procedureMgr();
 
 
-assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output paramater.
+assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output parameter.
 
 ```sql
 
@@ -199,11 +205,10 @@ with a connection <a href="#connecting">opened</a>, the stored procedure manager
 
 ```
 
-The return value will always be the first member of the output vector.  In this case that value has been assigned 99.  Each outut parameter in order will then appear, in this case we have the sum of the input paramaters 10, 5.
-
+The return value will always be the first member of the output vector.  In this case that value has been assigned 99.  Each output parameter in order will then appear, in this case we have the sum of the input parameters
 On first invocation, the procedure manager will ask the server to return the meta data associated with the procedure.   This information is cached and used on subsequent calls.  The information is held alongside that connection in the library and hence will be lost each time the connection is closed.
 
-If you wish to see what information is stored for a procedure without actually executing it, the describe function may help.  It will callback with the associatd meta data showing parameters and sql signature used to invoke the procedure.
+If you wish to see what information is stored for a procedure without actually executing it, the describe function may help.  It will callback with the associated meta data showing parameters and sql signature used to invoke the procedure.
 
 ```javascript
 
@@ -219,7 +224,7 @@ If you wish to see what information is stored for a procedure without actually e
 
 ```
 
-Where no paramaters are required, simply omit the array and provide name and callback function only :-
+Where no parameters are required, simply omit the array and provide name and callback function only :-
 
 ```javascript
 
@@ -241,9 +246,9 @@ A global timeout can be given in seconds to the procedure manager which will be 
 
 If SQL statements are repeatedly executed many times during the execution of a node program, a user may choose to encapsulate some into stored procedures which are compiled server side.
 
-An alternative now avaialble is the use of prepapred statements available in this module.  Prepared statements fetch meta data describing the query, allocate memory on the client which is bound to the columns representing the query.  This is done just once, where each call then only requires potential parameters to be bound.  This means efficiency gains over the same SQL string being submitted each time to the database.
+An alternative now available is the use of prepared statements available in this module.  Prepared statements fetch meta data describing the query, allocate memory on the client which is bound to the columns representing the query.  This is done just once, where each call then only requires potential parameters to be bound.  This means efficiency gains over the same SQL string being submitted each time to the database.
 
-Once a connection has been opened, the prepare function can be used to prepare a statement.  The provided callback is invoked with an object on which the preparedQuery will allow repeated invocations.  If necessary, different paramaters can be included :-
+Once a connection has been opened, the prepare function can be used to prepare a statement.  The provided callback is invoked with an object on which the preparedQuery will allow repeated invocations.  If necessary, different parameters can be included :-
 
 ```javascript
 
@@ -302,7 +307,7 @@ for adhoc queries, a connection can opened, sql submitted and results collected 
 	}
 
 ```
-If the client will be submitting many queries within close proximity of time, it is probably better to open a connection explicitly.  This connection can then be used to make may calls.  This will generally be more efficient but will hold a connection to database open for the lifetime of the client.  Holding many connections can impact overall performance.   The design to use is thereore dependent on requirements.
+If the client will be submitting many queries within close proximity of time, it is probably better to open a connection explicitly.  This connection can then be used to make may calls.  This will generally be more efficient but will hold a connection to database open for the lifetime of the client.  Holding many connections can impact overall performance.   The design to use is therefore dependent on requirements.
 
 ```javascript
 
@@ -434,9 +439,9 @@ now insert some rows into the table.
 	}
 ```
 
-note that this is achieved with a single transaction to the server as memory is resrved for the entire insert, hence this can save network overhead of individual insert statements.
+note that this is achieved with a single transaction to the server as memory is reserved for the entire insert, hence this can save network overhead of individual insert statements.
 
-updates can also be sent against a set of rows in one transaction. For example, update coumn ModifiedDate based on primary key BusinessEntityID :-
+updates can also be sent against a set of rows in one transaction. For example, update column ModifiedDate based on primary key BusinessEntityID :-
 
 ```javascript
 
@@ -582,7 +587,7 @@ from command line, navigate to where the npm module has been installed :-
 ```
 The demo is divided into a set of distinct areas.  Open the file, look for the `var demos` array and edit down to 1 or more tests to focus on a particular area.  Hopefully the demo file provides some snippets which can be copied for use in your own programs.
 
-If no SQL server instance is avaialble to connect too, or indeed simply as an excellent test environment [sqllocaldb](https://www.microsoft.com/en-in/download/details.aspx?id=42299&WT.mc_id=rss_alldownloads_devresources&wa=wsignin1.0) is highly recommended. Select SqlLocalDB.msi and install.  Once complete, from a command shell prompt (cmd), use the following commands :-
+If no SQL server instance is available to connect too, or indeed simply as an excellent test environment [sqllocaldb](https://www.microsoft.com/en-in/download/details.aspx?id=42299&WT.mc_id=rss_alldownloads_devresources&wa=wsignin1.0) is highly recommended. Select SqlLocalDB.msi and install.  Once complete, from a command shell prompt (cmd), use the following commands :-
 
 ```javascript
 
@@ -591,16 +596,16 @@ If no SQL server instance is avaialble to connect too, or indeed simply as an ex
 	sqllocaldb info node
 ```
 
-The create command is only required to be run once. Next, if not already installed, download SQLManagementStudio_x64_ENU.exe from same location (or x86 for 32 bit platforms). If you do any work at all with SQL server this is a suberb and inavluable full featured IDE to develop and run SQL.
+The create command is only required to be run once. Next, if not already installed, download SQLManagementStudio_x64_ENU.exe from same location (or x86 for 32 bit platforms). If you do any work at all with SQL server this is a superb and invaluable full featured IDE to develop and run SQL.
 
-using the connection details provided by info, you should be able to connect to the database instaance.  Create a database for use with the demo and your own development. This can be done in the IDE by right cicking on Databases and selecting New Database.
+using the connection details provided by info, you should be able to connect to the database instance.  Create a database for use with the demo and your own development. This can be done in the IDE by right clicking on Databases and selecting New Database.
 
-Note, some uselful commands are shown [here](http://stackoverflow.com/questions/14153509/how-to-prevent-sql-server-localdb-auto-shutdown) which prevents your local sql server instance from shutting down within a period of inactivity.  Very useful during periods of development.
+Note, some useful commands are shown [here](http://stackoverflow.com/questions/14153509/how-to-prevent-sql-server-localdb-auto-shutdown) which prevents your local SQL server instance from shutting down within a period of inactivity.  Very useful during periods of development.
 
-if you wih to run a unit test through an IDE, then the following file :-
+if you wish to run a unit test through an IDE, then the following file :-
 
 [runtest.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/runtest.js)
 
-provides a sinmple start point.  Simply change the test run to whichever you require such as [query.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/test/query.js)
+provides a simple start point.  Simply change the test run to whichever you require such as [query.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/test/query.js)
 
 
