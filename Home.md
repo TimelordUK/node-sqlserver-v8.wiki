@@ -7,6 +7,7 @@
 1. <a href="#quality">Is the library production quality?</a>
 1. <a href="#install">How to install</a>
 1. <a href="#electron">Does this library support electron?</a>
+1. <a href="#setappname">How do I set the app name on connection string?</a> 
 1. <a href="#api">API</a>
 1. <a href="#connecting">Connecting</a>
 1. <a href="#query">Query</a>
@@ -56,6 +57,13 @@ to use the code in your node javascript having installed :-
 ### Does this library support electron? ###
 
 Yes.  [Electron](http://electron.atom.io/) is a framework for creating native applications with web technologies.  This library now ships with compiled binaries that are compatible with Electron. 
+
+<a name="setappname"></a>
+### How do I set the app name on connection string? ###
+
+Use the 'APP=<id>' such as in the example below. [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/25) 
+
+	Driver={SQL Server Native Client 11.0}; APP=msnodesqlv8; Server=np:\.\pipe\LOCALDB#8704E301\tsql\query; Database={scratch}; Trusted_Connection=Yes
 
 <a name="api"></a>
 ### the library API ###
