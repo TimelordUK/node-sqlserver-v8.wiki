@@ -18,7 +18,7 @@
 1. <a href="#prepared">Prepared statements</a>
 1. <a href="#examples">Examples</a>
 1. <a href="#testing">Testing</a>
-1. <a href="#compiling">Compiling the src code</a>
+1. <a href="#compiling">Compiling the c++ driver</a>
 1. <a href="#setup">Setup a development environment</a> 
 
 <a name="what"></a>
@@ -31,6 +31,25 @@ This npm module will allow a windows instance of Node JS to connect to a SQL ser
 The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quickly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a superset of existing functionality.
 
 Please give the module a try and feel free to offer suggestions for improvement.
+
+<a name="compiling"></a>
+### Compiling the c++ driver ###
+
+1. ensure visual studio 2015 is installed, community edition should be fine. If you do not want the full IDE it is also possible to build with the tools available from Microsoft [here](https://www.microsoft.com/en-us/download/details.aspx?id=48159)
+2. make sure you have latest version of node installed.
+3. install node-gyp globally
+		npm install -g node-gyp
+4. download and install the git [client](https://git-scm.com/downloads)
+5. clone the code base 
+	git clone https://github.com/TimelordUK/node-sqlserver-v8.git msnodesqlv8
+6. start a shell command and cd into new folder. 
+	copy bindingdotgyp.old binding.gyp
+7. make sure [Python27](https://www.python.org/downloads/) is installed 
+8. node-gyp clean configure build --verbose --arch=x64
+9. if you wish to edit and compile code for Debug, open the generated solution file in VS2015. i.e. build\binding.sln
+10. copy the node.lib to Debug for example C:\Users\<usr>\.node-gyp\6.10.0\Debug from x64 folder.
+11. build from visual studio.
+12. to run this target change to debug mode from file [sqlserver.native.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/sqlserver.native.js)
 
 <a name="Async"></a>
 ### Async Patterns ###
