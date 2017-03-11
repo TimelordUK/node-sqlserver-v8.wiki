@@ -9,6 +9,7 @@
 1. <a href="#electron">Does this library support electron?</a>
 1. <a href="#setappname">How do I set the app name on connection string?</a> 
 1. <a href="#api">API</a>
+1. <a href="#Async">Async Patterns</a>
 1. <a href="#connecting">Connecting</a>
 1. <a href="#query">Query</a>
 1. <a href="#events">Events</a>
@@ -31,6 +32,37 @@ The module is a mixture of C++ and javascript.  Compiled binaries are supplied, 
 
 Please give the module a try and feel free to offer suggestions for improvement.
 
+<a name="Async"></a>
+### Async Patterns ###
+
+the msnodesqlv8 library works nicely with the brilliant library [asynquence](https://github.com/getify/asynquence) written by  Kyle Simpson.  Here it is possible to run many different sorts of patterns but using generators to manage an iteration of promises is particularly worth noting.
+
+here the little promise based [wrapper](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/MsNodeSqWrapperModule.ts) has been used to provide promises around the driver.  This code and others like it can be found in the wrapper [test](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/DriverModuleTest.js) 
+
+now operations can be made to look "serialsed" letting AQS manage the iteration.  There are many other patterns avaialble such as gates and waterfalls.  
+
+	let ASQ = require('asynquence-contrib');
+
+    testPrepare: string = `select len(convert(varchar, ?)) as len`;
+
+	    private prepare(): Promise<any> {
+        let inst = this;
+        return new Promise((resolve, reject) => {
+            ASQ().runner(function *() {
+                let connection = yield inst.sqlWrapper.open();
+                let command = connection.getCommand().sql(inst.testPrepare);
+                command = yield command.prepare();
+                let res = yield command.params([1000]).execute();
+                assert.deepEqual(res.asObjects, inst.expectedPrepared, "results didn't match");
+                yield command.freePrepared();
+                yield connection.close();
+                resolve();
+            }).or((e: any) => {
+                    reject(e);
+                }
+            )
+        })
+    }
 
 <a name="platforms"></a>
 ### What Platforms does it support? ###
@@ -68,6 +100,18 @@ Use the 'APP=<id>' such as in the example below. [issue](https://github.com/Time
 <a name="api"></a>
 ### the library API ###
 
+#### typescript type based information for this library.  [api](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/MsNodeSqlDriverApiModule.ts)
+
+	import {MsNodeSqlDriverApiModule as v8} from './lib/MsNodeSqlDriverApiModule'
+
+	import v8Connection = v8.v8Connection;
+	import v8PreparedStatement = v8.v8PreparedStatement;
+	import v8BindCb = v8.v8BindCb;
+	import v8BulkMgr = v8.v8BulkTableMgr;
+	import v8Error = v8.v8Error;
+
+	export const sql: v8.v8driver = require('msnodesqlv8');
+
 #### including library for use in node ####
 	var sql = require('msnodesqlv8');
 
@@ -80,17 +124,28 @@ Use the 'APP=<id>' such as in the example below. [issue](https://github.com/Time
 #### close an open connection ####
     conn.close(function () { });
 
+When executing a query, the more flag may be used to indicate no further results will be returned. This optional paramater will be set true for example when queries of form 'select ....; select .....' are issued. 
+
+It is worth noting behaviour when a query such as below is executed.
+	
+	let severity = 9; // or 14 for immediate terminate
+	RAISERROR(`'User JS Error', ${severity}, 1);SELECT 1+1;`;
+
+here the first statement to run will be RAISEERROR.  When submitting severity code less than 14, the driver has an oppertunity to read the error code and proceed to returning results on the follwing query.  In this case the more flag will be set true and the error condition set.  A further callback can be expected with the results and err code not set.
+
+When error code is >= 14 the driver immediately terminates as odbc will not allow results to be obtained from further queries. In this case the more flag will be false and the err condition set to the RAISEERROR.
+
 #### query an opened connection no input parameters. ####
-	var q = conn.query(sql, function (err, results) { });
+	var q = conn.query(sql, function (err, results, more) { });
 
 #### query an opened connection with input parameters ####
-	var q = conn.query(sql, [], function (err, results) { });
+	var q = conn.query(sql, [], function (err, results, more) { });
 
 #### adhoc query i.e. open, query, close, callback ####
-    sql.query(conn_str, q, [], function (err, results) { });
+    sql.query(conn_str, q, [], function (err, results, more) { });
 
 #### query an opened connection with timeout ####
-	conn.query({query_str: '',query_timeout: 10}, function (err, results) {});
+	conn.query({query_str: '',query_timeout: 10},  (err, results, more) => {});
 
 #### prepare a reusable statement on an open connection ####
     conn.prepare(select, function (err, ps) { });
