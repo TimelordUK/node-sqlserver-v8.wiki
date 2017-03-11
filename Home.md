@@ -41,6 +41,7 @@ here the little promise based [wrapper](https://github.com/TimelordUK/node-sqlse
 
 now operations can be made to look "serialsed" letting AQS manage the iteration.  There are many other patterns avaialble such as gates and waterfalls.  
 
+``` javascript
 	let ASQ = require('asynquence-contrib');
 
     testPrepare: string = `select len(convert(varchar, ?)) as len`;
@@ -63,6 +64,7 @@ now operations can be made to look "serialsed" letting AQS manage the iteration.
             )
         })
     }
+```
 
 <a name="platforms"></a>
 ### What Platforms does it support? ###
@@ -102,6 +104,7 @@ Use the 'APP=<id>' such as in the example below. [issue](https://github.com/Time
 
 #### typescript type based information for this library.  [api](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/MsNodeSqlDriverApiModule.ts)
 
+```javascript
 	import {MsNodeSqlDriverApiModule as v8} from './lib/MsNodeSqlDriverApiModule'
 
 	import v8Connection = v8.v8Connection;
@@ -111,9 +114,13 @@ Use the 'APP=<id>' such as in the example below. [issue](https://github.com/Time
 	import v8Error = v8.v8Error;
 
 	export const sql: v8.v8driver = require('msnodesqlv8');
+```
 
 #### including library for use in node ####
+```javascript
 	var sql = require('msnodesqlv8');
+	export const sql: v8.v8driver = require('msnodesqlv8'); // typescript
+```
 
 #### open a connection with standard connection string ####
 	sql.open(conn_str, function (err, conn) { });
@@ -214,6 +221,7 @@ A standard connection string can be used to open a connection to the database. N
 
 use the sql.open function :-
 
+``` javascript
 	var sql = require('msnodesqlv8');
 	function connect() {
 		var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
@@ -222,9 +230,11 @@ use the sql.open function :-
         	// connection is now ready to use.
     	});
 	}
+```
 
 A Timeout in seconds can be specified to hand into the driver :-
 
+``` javascript
 	var sql = require('msnodesqlv8');
 	function connect_timeout() {
     	var co = {
@@ -238,7 +248,7 @@ A Timeout in seconds can be specified to hand into the driver :-
         	}
     	});
 	}
-
+```
 
 <a name="procs"></a>
 ### Executing stored procedures ###
