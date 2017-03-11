@@ -123,13 +123,20 @@ Use the 'APP=<id>' such as in the example below. [issue](https://github.com/Time
 ```
 
 #### open a connection with standard connection string ####
+```typescript
 	sql.open(conn_str, function (err, conn) { });
+```
 
 #### open a connection with timeout ####
+```typescript
 	sql.open( {conn_str : '', conn_timeout : 10}, function (err, conn) {});
-    
+```    
+
 #### close an open connection ####
+
+```typescript
     conn.close(function () { });
+```
 
 #### query, error and the more flag ####
 
@@ -154,63 +161,97 @@ This behaviour is demonstrated in following test code which loops forever execut
 
 
 #### query an opened connection no input parameters. ####
+```typescript
 	var q = conn.query(sql, function (err, results, more) { });
+```
 
 #### query an opened connection with input parameters ####
+```typescript
 	var q = conn.query(sql, [], function (err, results, more) { });
+```
 
 #### adhoc query i.e. open, query, close, callback ####
+```typescript
     sql.query(conn_str, q, [], function (err, results, more) { });
+```
 
 #### query an opened connection with timeout ####
+```typescript
 	conn.query({query_str: '',query_timeout: 10},  (err, results, more) => {});
+```
 
 #### prepare a reusable statement on an open connection ####
+```typescript
     conn.prepare(select, function (err, ps) { });
+```
 
 #### execute using prepared statement and input vector of parameters.
+```typescript
     ps.preparedQuery([], function (err, res) { });
-
+```
 #### free a prepared statement when no longer required. ####
+```typescript
 	ps.free(function () { });
+```
 
 #### listening to query events ####
+```typescript
     q.on('meta', function(meta) { });
     q.on('column', function(col) { });
     q.on('rowcount', function(count) { });
     q.on('row', function(row) { });
     q.on('done', function() { });
     q.on('error', function(err) { });
- 
+ ```
+
 #### obtain procedure manager ####
+```typescript
 	var pm = conn.procedureMgr();
+```
 
 #### invoke a stored procedure with input params. ####
+```typescript
     pm.callproc(sp_name, [], function(err, results, output) { });
+```
 
 #### obtain table manager ####
+```typescript
 	var tm = conn.tableMgr();
+```
 
 #### bind the manager to a target table ####
+```typescript
     tm.bind(table_name, function (bm) {});
- 
+``` 
 #### insert using bulk manager with array of objects ####
+```typescript
     bm.insertRows([], function () {});
+```
 
 #### select with array of designated keys ####
+```typescript
     bm.selectRows([], function (err, res) {});
+```
 
 #### delete rows with array of designated keys. ####
+```typescript
     bm.deleteRows([], function () {});
+```
 
 #### modify rows via designated keys ####
+```typescript
     bm.updateRows([], function () {});
+```
 
 #### change the set of update columns to be modified via updateRows #### 
+```typescript
     bm.setUpdateCols(updateCols);
+```
 
 #### return a summary object representing the bound table. ###
+```typescript
 	res = bm.getSummary();
+```
 
 <a name="connecting"></a>
 ### How to connect to a database. ###
@@ -255,13 +296,13 @@ A Timeout in seconds can be specified to hand into the driver :-
 
 use the connection procedure manager to execute stored procedures.
 
+```typescript
 	var pm = conn.procedureMgr();
-
+```
 
 assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output parameter.
 
 ```sql
-
 	USE [scratch]
 	CREATE PROCEDURE [dbo].[test_sp_get_int_int](
 	@num1 INT,
