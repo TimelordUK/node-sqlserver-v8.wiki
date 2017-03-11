@@ -124,6 +124,8 @@ Use the 'APP=<id>' such as in the example below. [issue](https://github.com/Time
 #### close an open connection ####
     conn.close(function () { });
 
+#### query, error and the more flag ####
+
 When executing a query, the more flag may be used to indicate no further results will be returned. This optional paramater will be set true for example when queries of form 'select ....; select .....' are issued. 
 
 It is worth noting behaviour when a query such as below is executed.
@@ -134,6 +136,15 @@ It is worth noting behaviour when a query such as below is executed.
 here the first statement to run will be RAISEERROR.  When submitting severity code less than 14, the driver has an oppertunity to read the error code and proceed to returning results on the follwing query.  In this case the more flag will be set true and the error condition set.  A further callback can be expected with the results and err code not set.
 
 When error code is >= 14 the driver immediately terminates as odbc will not allow results to be obtained from further queries. In this case the more flag will be false and the err condition set to the RAISEERROR.
+
+This behaviour is demonstrated in following test code which loops forever executing this example to prove the connection will recover from a termination of this kind.
+
+	tool\t-busy14.bat
+ 	node test\edge-case.js -t busy --delay=500 --severity=14
+
+	tool\t-busy9.bat
+ 	node test\edge-case.js -t busy --delay=500 --severity=9
+
 
 #### query an opened connection no input parameters. ####
 	var q = conn.query(sql, function (err, results, more) { });
