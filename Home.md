@@ -11,7 +11,8 @@
 1. <a href="#variant">How does the driver handle SQL_VARIANT types</a>
 1. <a href="#strings">Errors when passing strings > 2k in length.</a>
 1. <a href="#api">API</a>
-1. <a href="#Async">Async Patterns</a>
+1. <a href="#user">User Binding</a>
+1. <a href="#async">Async Patterns</a>
 1. <a href="#connecting">Connecting</a>
 1. <a href="#query">Query</a>
 1. <a href="#events">Events</a>
@@ -21,7 +22,7 @@
 1. <a href="#examples">Examples</a>
 1. <a href="#testing">Testing</a>
 1. <a href="#compiling">Compiling the c++ driver</a>
-1. <a href="#setup">Setup a development environment</a> 
+1. <a href="#setup">Setup a development environment</a>
 
 <a name="what"></a>
 ### What is this library for? ###
@@ -83,7 +84,7 @@ function largeText() {
 11. build from visual studio.
 12. to run this target change to debug mode from file [sqlserver.native.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/sqlserver.native.js)
 
-<a name="Async"></a>
+<a name="async"></a>
 ### Async Patterns ###
 
 the msnodesqlv8 library works nicely with the brilliant library [asynquence](https://github.com/getify/asynquence) written by  Kyle Simpson.  Here it is possible to run many different sorts of patterns but using generators to manage an iteration of promises is particularly worth noting.
@@ -303,6 +304,52 @@ bm.setUpdateCols(updateCols);
 res = bm.getSummary();
 ```
 
+<a name="user"></a>
+User Binding Of Parameters
+
+By default, the driver will guess the appropriate type based on the type passed in. The api contains methods to force the driver to assign a given type if required.
+
+```typescript
+conn.query("declare @v tinyint = ?; select @v as v", [sql.TinyInt(255)], 
+        (err, res) => {});
+```
+
+```typescript
+Bit(v:number): any;
+BigInt(v:number): any;
+Int(v:number): any;
+TinyInt(v:number): any;
+SmallInt(v:number): any;
+Float(v:number): any;
+Numeric(v:number): any;
+Money(v:number): any;
+SmallMoney(v:number): any;
+Decimal(v:number): any;
+Double(v:number): any;
+Real(v:number): any;
+WVarChar(v:String) : any;
+Char(v:String) : any;
+VarChar(v:String) : any;
+NChar(v:String) : any;
+NVarChar(v:String) : any;
+Text(v:String) : any;
+NText(v:String) : any;
+Xml(v:String) : any;
+WLongVarChar(v:string) : any;
+UniqueIdentifier(v:String) : any;
+VarBinary(v:any) : any;
+LongVarBinary(v:any) : any;
+Image(v:any) : any;
+Time(v:Date) : any;
+Date(v:Date) : any;
+DateTime(v:Date) : any;
+DateTime2(v:Date) : any;
+DateRound(v:Date) : any;
+SmallDateTime(v:Date) : any;
+DateTimeOffset(v:Date) : any;
+```
+
+
 <a name="connecting"></a>
 ### How to connect to a database. ###
 
@@ -417,30 +464,30 @@ An alternative now available is the use of prepared statements available in this
 
 Once a connection has been opened, the prepare function can be used to prepare a statement.  The provided callback is invoked with an object on which the preparedQuery will allow repeated invocations.  If necessary, different parameters can be included :-
 
-```javascript
-	function employeePrepare(done) {
-	    var query =
-	        `SELECT [ModifiedDate]
-	        ,[BusinessEntityID]
-	        ,[OrganizationNode]
-	        ,[ModifiedDate]
-	        FROM [scratch].[dbo].[Employee]
-	        WHERE BusinessEntityID = ?`;
+```typescript
+function employeePrepare(done) {
+    var query =
+        `SELECT [ModifiedDate]
+            ,[BusinessEntityID]
+            ,[OrganizationNode]
+            ,[ModifiedDate]
+        FROM [scratch].[dbo].[Employee]
+            WHERE BusinessEntityID = ?`;
 	
-	    sql.open(connStr, function (err, conn) {
-	        assert.ifError(err);
-	        conn.prepare(query, function (e, ps) {
-	            assert.ifError(err);
-	            ps.preparedQuery([1], function(err, fetched) {
-	                console.log(ps.getMeta());
-	                console.log(fetched);
-	                ps.free(function() {
-	                    done();
-	                })
-	            });
-	        });
-	    });
-	}
+sql.open(connStr,  (err, conn) => {
+    assert.ifError(err);
+    conn.prepare(query, (e, ps) => {
+        assert.ifError(err);
+        ps.preparedQuery([1], (err, fetched) => {
+            console.log(ps.getMeta());
+            console.log(fetched);
+            ps.free(() => {
+                    done();
+                })
+            });
+        });
+    });
+}
 ```
 
 The prepared statement can be used until the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once the statement is finished with, the free function is called. A collection of the most frequently called statements can be collected by a client into a useful object for use throughout the application.
@@ -602,10 +649,10 @@ function insertDone(err, res) {
 	var newDate = new Date("2015-01-01T00:00:00.000Z");
 	var modifications = [];
 	parsedJSON.forEach(function(emp) {
-	    emp.ModifiedDate = newDate;
-		modifications.push( {
-	        BusinessEntityID : emp.BusinessEntityID,
-		    ModifiedDate : newDate
+        emp.ModifiedDate = newDate;
+        modifications.push( {
+            BusinessEntityID : emp.BusinessEntityID,
+            ModifiedDate : newDate
 	    });
 	});
 	var updateCols = [];
@@ -633,7 +680,7 @@ function updateDone(err, res) {
 A batch size can be specified where the input vector is split and submitted in sets of that batch size.
 
 ```javascript
-    bulkMgr.setBatchSize(batchSize);
+bulkMgr.setBatchSize(batchSize);
 ```
 
 Rows can also be fetched based for example on primary key :-
