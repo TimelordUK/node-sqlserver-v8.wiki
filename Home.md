@@ -8,6 +8,8 @@
 1. <a href="#install">How to install</a>
 1. <a href="#electron">Does this library support electron?</a>
 1. <a href="#setappname">How do I set the app name on connection string?</a> 
+1. <a href="#variant">How does the driver handle SQL_VARIANT types</a>
+1. <a href="#strings">Errors when passing strings > 2k in length.</a>
 1. <a href="#api">API</a>
 1. <a href="#Async">Async Patterns</a>
 1. <a href="#connecting">Connecting</a>
@@ -31,6 +33,37 @@ This npm module will allow a windows instance of Node JS to connect to a SQL ser
 The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quickly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a superset of existing functionality.
 
 Please give the module a try and feel free to offer suggestions for improvement.
+
+<a name="variant"></a>
+### handling SQL_VARIANT ###
+
+```typescript
+c.query("select cast(10000 as sql_variant) as data;",  (err, res) => {});
+```
+the driver on detecting variant type will query underlying type information and proceed to interpret column as that underlying type.  In the example above the column therefore will be presented as javascript int type.
+
+<a name="strings"></a>
+### Errors when passing strings > 2k in length ###
+
+see [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/24)
+
+use one of the user binding functions which will force the driver to use the specified beinding type rather than guessing from the input data.  In this case WLongVarChar should resolve the issue of binding large strings.
+
+```typescript
+function largeText() {
+    var len = 2200;
+    var s = "A".repeat(len);
+    sql.open(connStr, (err, conn) => {
+        conn.query("declare @s NVARCHAR(MAX) = ?; select @s as s", [sql.WLongVarChar(s)],  
+        (err, res) => {
+            assert.ifError(err);
+            var ss = res[0].s;
+            assert(ss.length == len);
+        });
+    });
+}
+```
+
 
 <a name="compiling"></a>
 ### Compiling the c++ driver ###
