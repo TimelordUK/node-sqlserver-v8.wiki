@@ -31,7 +31,7 @@ This wiki describes [NodeJS](https://nodejs.org) npm module [msnodesqlv8](https:
 
 This npm module will allow a windows instance of Node JS to connect to a SQL server database and submit SQL queries via a javascript api.
 
-The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quickly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a superset of existing functionality.
+The module is a mixture of C++ and javascript.  Compiled binaries are supplied, therefore it should be up and running quickly for use against your database.   Those familiar with the Microsoft original library will feel at home as the api is a super-set of existing functionality.
 
 Please give the module a try and feel free to offer suggestions for improvement.
 
@@ -48,7 +48,7 @@ the driver on detecting variant type will query underlying type information and 
 
 see [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/24)
 
-use one of the user binding functions which will force the driver to use the specified beinding type rather than guessing from the input data.  In this case WLongVarChar should resolve the issue of binding large strings.
+use one of the user binding functions which will force the driver to use the specified binding type rather than guessing from the input data.  In this case WLongVarChar should resolve the issue of binding large strings.
 
 ``` typescript
 function largeText() {
@@ -305,7 +305,7 @@ res = bm.getSummary();
 ```
 
 <a name="user"></a>
-User Binding Of Parameters
+#### User Binding Of Parameters ####
 
 By default, the driver will guess the appropriate type based on the type passed in. The api contains methods to force the driver to assign a given type if required.
 
