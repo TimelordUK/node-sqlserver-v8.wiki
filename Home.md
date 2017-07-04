@@ -651,6 +651,19 @@ cancel can also be called on a stored proc call, in this case polling needs to b
                 });
 ```
 
+an error is expected when trying to cancel a query running on a blocked statement. This will be reported on the callback to the cancel and the execuring query will remain executing to completion.
+
+```javascript
+        var q = theConnection.query("waitfor delay \'00:00:3\';", function (err) {
+            assert(!err);
+            test_done();
+        });
+
+        theConnection.cancelQuery(q, function (err) {
+            assert(err);
+            assert(err.message.indexOf('only supported') > 0);
+        });
+```
 
 <a name="events"></a>
 ## subscribing to driver events.
@@ -691,7 +704,7 @@ q.on('error', function(err) {
 });
 
 q.on('submitted', function(q) {  // when driver is actually working this query.
-    console.log(JSON.strinify(q);
+    console.log(JSON.stringify(q);
 });
 ```
 
