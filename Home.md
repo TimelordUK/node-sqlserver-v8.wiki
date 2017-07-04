@@ -15,6 +15,7 @@
 1. <a href="#async">Async Patterns</a>
 1. <a href="#connecting">Connecting</a>
 1. <a href="#query">Query</a>
+1. <a href="#cancel">Cancel</a>
 1. <a href="#events">Events</a>
 1. <a href="#procs">Executing stored procedures</a>
 1. <a href="#tables">Tables</a>
@@ -574,6 +575,83 @@ function employee() {
     });
 }
 ```
+
+<a name="cancel"></a>
+### Cancel ###
+
+From version 0.3.1 onwards the library now supports query cancel.  This can only be achieved with queries submitted on polling based statements.  
+
+```javascript
+    sql.PollingQuery("waitfor delay \'00:00:20\';")
+```
+examples are provided in the unit test file below.
+
+[querycancel.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/test/querycancel.js)
+
+```javascript
+       var q = theConnection.query(sql.PollingQuery("waitfor delay \'00:00:20\';"), function (err) {
+            assert(err);
+            assert(err.message.indexOf('Operation canceled') > 0);
+            test_done();
+        });
+
+        q.cancelQuery(function (err) {
+            assert(!err);
+        });
+```
+
+in the above example, the driver is instructed to use polling based query submission, thus allowing the cancelQuery function to be called.  In polling mode, performance is reduced, this will not be noticed for long running queries but will for large numbers of short running queries.  Hence this mode by default is switched off and for any applications not using cancel based queries the driver behaves exactly as before.   
+
+prepared queries can also be cancelled as shown in the example below. Note the submitted event is used to indicate when a query has actually been sent to the c++ driver.  If a cancel is issued on a statement before submission it will be "soft" removed from the work queue and hence never submitted to the driver. This would be the case on back to back queries sent through the connection where the driver will work to complete one whilst holding back the rest.
+
+```javascript
+        var fns = [
+            function (async_done) {
+                theConnection.prepare(sql.PollingQuery(s), function (err, pq) {
+                    assert(!err);
+                    prepared = pq;
+                    async_done();
+                });
+            },
+
+            function (async_done) {
+                var q = prepared.preparedQuery(['00:00:20'], function (err, res) {
+                    assert(err);
+                    assert(err.message.indexOf('Operation canceled') > 0);
+                    async_done();
+                });
+
+                q.on('submitted', function() {
+                    q.cancelQuery(function(err) {
+                        assert.ifError(err);
+                    });
+                });
+            }
+        ];
+
+        async.series(fns, function () {
+            test_done();
+        })
+```
+cancel can also be called on a stored proc call, in this case polling needs to be enabled on the proc manager itself.
+
+```javascript
+            function (async_done) {
+                var pm = theConnection.procedureMgr();
+                pm.setPolling(true); // allow polling 
+                var q = pm.callproc(sp_name, ['0:0:20'], function (err) {
+                    assert(err);
+                    assert(err.message.indexOf('Operation canceled') > 0);
+                    async_done();
+                });
+                q.on('submitted', function () {
+                    q.cancelQuery(function (err) {
+                        assert(!err);
+                    });
+                });
+```
+
+
 <a name="events"></a>
 ## subscribing to driver events.
 
@@ -610,6 +688,10 @@ q.on('done', function() {
 	
 q.on('error', function(err) {
     console.log(err);
+});
+
+q.on('submitted', function(q) {  // when driver is actually working this query.
+    console.log(JSON.strinify(q);
 });
 ```
 
