@@ -2,7 +2,7 @@
 
 ##### this WIKI is a work in progress, work will continue on it over the coming weeks! #####
 
-### cancel query is now supported!###
+### cancel query is now supported! ###
 
 1. <a href="#what">What is this library for?</a>
 1. <a href="#platforms">What Platforms does it support?</a>
