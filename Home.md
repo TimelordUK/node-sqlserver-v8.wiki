@@ -1,6 +1,5 @@
 # NODE-SQLSERVER-V8 #
 
-1. [test link](#test-link)
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
 1. [Is the library production quality?](#production-quality)
@@ -24,10 +23,6 @@
 1. <a href="#testing">Testing</a>
 1. <a href="#compiling">Compiling the c++ driver</a>
 1. <a href="#setup">Setup a development environment</a>
-
-## Test Link ##
-
-this is a test
 
 ## What Is Library For ##
 
@@ -469,7 +464,7 @@ CREATE TYPE EmployeeType AS TABLE (BusinessEntityID int, NationalIDNumber nvarch
 
 ```
 
-can also get a Table representing the database
+can also get a Table representing the database table
 
 ```javascript
 
