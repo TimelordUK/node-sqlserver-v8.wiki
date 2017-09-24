@@ -1,18 +1,16 @@
-## NODE-SQLSERVER-V8 ##
+# NODE-SQLSERVER-V8 #
 
-##### this WIKI is a work in progress, work will continue on it over the coming weeks! #####
-
-##### cancel query is now supported! #####
-
-1. <a href="#what">What is this library for?</a>
-1. <a href="#platforms">What Platforms does it support?</a>
-1. <a href="#quality">Is the library production quality?</a>
-1. <a href="#install">How to install</a>
-1. <a href="#electron">Does this library support electron?</a>
-1. <a href="#setappname">How do I set the app name on connection string?</a> 
-1. <a href="#variant">How does the driver handle SQL_VARIANT types</a>
-1. <a href="#strings">Errors when passing strings > 2k in length.</a>
-1. <a href="#api">API</a>
+1. [test link](#test-link)
+1. [What is this library for?](#what-is-library-for)
+1. [What Platforms does it support?](#supported-platforms)
+1. [Is the library production quality?](#production-quality)
+1. [How to install](#install)
+1. [Does this library support electron?](#electron-support)
+1. [How do I set the app name on connection string?](#set-app-name)
+1. [How does the driver handle SQL_VARIANT types](#handling-variant)
+1. [Errors when passing strings > 2k in length.](#long-strings)
+1. [Api](#api)
+1. [Table Value Parameters TVP](#table-value-parameters)
 1. <a href="#user">User Binding</a>
 1. <a href="#async">Async Patterns</a>
 1. <a href="#connecting">Connecting</a>
@@ -27,8 +25,11 @@
 1. <a href="#compiling">Compiling the c++ driver</a>
 1. <a href="#setup">Setup a development environment</a>
 
-<a name="what"></a>
-### What is this library for? ###
+## Test Link ##
+
+this is a test
+
+## What Is Library For ##
 
 This wiki describes [NodeJS](https://nodejs.org) npm module [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8).  It has been forked from the Microsoft SQL server ODBC module msnodesql and has been reworked to be compatible with later versions of Node.   New features are being introduced.
 
@@ -38,16 +39,51 @@ The module is a mixture of C++ and javascript.  Compiled binaries are supplied, 
 
 Please give the module a try and feel free to offer suggestions for improvement.
 
-<a name="variant"></a>
-### handling SQL_VARIANT ###
+## Supported Platforms ##
+
+[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6, 7 and 8. [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).  Node version 0 is not supported from 0.4.1.
+
+## Production Quality ##
+
+The library is subjected to extensive testing in continuous test cycles to ensure stability and accuracy.  It is being used in production environments. 
+
+## install ##
+
+ensure you have an up to date version of node installed on your computer first :-
+
+``` javascript
+    npm install msnodesqlv8
+```
+
+to use the code in your node javascript having installed :-
+
+``` javascript
+    var sql = require('msnodesqlv8');
+```
+
+## Electron Support ##
+
+Yes.  [Electron](http://electron.atom.io/) is a framework for creating native applications with web technologies.  This library now ships with compiled binaries that are compatible with Electron.
+
+## Set App Name ##
+
+Use the 'APP=my-application' such as in the example below. [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/25)
+
+```sql
+Driver={SQL Server Native Client 11.0}; APP=msnodesqlv8; Server=np:\.\pipe\LOCALDB#8704E301\tsql\query; Database={scratch}; Trusted_Connection=Yes
+```
+
+## Handling Variant ##
 
 ```typescript
-c.query("select cast(10000 as sql_variant) as data;",  (err, res) => {});
+
+    c.query("select cast(10000 as sql_variant) as data;",  (err, res) => {});
+
 ```
+
 the driver on detecting variant type will query underlying type information and proceed to interpret column as that underlying type.  In the example above the column therefore will be presented as javascript int type.
 
-<a name="strings"></a>
-### Errors when passing strings > 2k in length ###
+## Long Strings ##
 
 see [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/24)
 
@@ -68,27 +104,412 @@ function largeText() {
 }
 ```
 
+## Api ##
+
+### typescript type based information for this library.  [api](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/MsNodeSqlDriverApiModule.ts) ###
+
+```javascript
+import {MsNodeSqlDriverApiModule as v8} from './lib/MsNodeSqlDriverApiModule'
+
+import v8Connection = v8.v8Connection;
+import v8PreparedStatement = v8.v8PreparedStatement;
+import v8BindCb = v8.v8BindCb;
+import v8BulkMgr = v8.v8BulkTableMgr;
+import v8Error = v8.v8Error;
+
+export const sql: v8.v8driver = require('msnodesqlv8');
+```
+
+#### including library for use in node ####
+
+```javascript
+var sql = require('msnodesqlv8');
+export const sql: v8.v8driver = require('msnodesqlv8'); // typescript
+```
+
+#### open a connection with standard connection string ####
+
+```typescript
+sql.open(conn_str, function (err, conn) { });
+```
+
+#### open a connection with timeout ####
+
+```typescript
+sql.open( {conn_str : '', conn_timeout : 10}, function (err, conn) {});
+```
+
+#### close an open connection ####
+
+```typescript
+conn.close(function () { });
+```
+
+#### query, error and the more flag ####
+
+When executing a query, the more flag may be used to indicate no further results will be returned. This optional paramater will be set true for example when queries of form 'select ....; select .....' are issued.
+
+It is worth noting behaviour when a query such as below is executed.
+
+```sql
+
+    let severity = 9; // or 14 for immediate terminate
+    RAISERROR(`'User JS Error', ${severity}, 1);SELECT 1+1;`;
+
+```
+
+here the first statement to run will be RAISEERROR.  When submitting severity code less than 14, the driver has an oppertunity to read the error code and proceed to returning results on the follwing query.  In this case the more flag will be set true and the error condition set.  A further callback can be expected with the results and err code not set.
+
+When error code is >= 14 the driver immediately terminates as odbc will not allow results to be obtained from further queries. In this case the more flag will be false and the err condition set to the RAISEERROR.
+
+This behaviour is demonstrated in following test code which loops forever executing this example to prove the connection will recover from a termination of this kind.
+
+```cmd
+tool\t-busy14.bat
+node test\edge-case.js -t busy --delay=500 --severity=14
+
+tool\t-busy9.bat
+node test\edge-case.js -t busy --delay=500 --severity=9
+```
+
+#### query an opened connection no input parameters. ####
+
+```typescript
+var q = conn.query(sql, function (err, results, more) { });
+```
+
+#### query an opened connection with input parameters ####
+
+```typescript
+var q = conn.query(sql, [], function (err, results, more) { });
+```
+
+#### adhoc query i.e. open, query, close, callback ####
+
+```typescript
+sql.query(conn_str, q, [], function (err, results, more) { });
+```
+
+#### query an opened connection with timeout ####
+
+```typescript
+conn.query({query_str: '',query_timeout: 10},  (err, results, more) => {});
+```
+
+#### prepare a reusable statement on an open connection ####
+
+```typescript
+conn.prepare(select, function (err, ps) { });
+```
+
+#### execute using prepared statement and input vector of parameters ####
+
+```typescript
+ps.preparedQuery([], function (err, res) { });
+```
+
+#### free a prepared statement when no longer required. ####
+
+```typescript
+ps.free(function () { });
+```
+
+#### listening to query events ####
+
+```typescript
+q.on('error', function(err) { });
+q.on('warning', function(err) { });
+q.on('meta', function(meta) { });
+q.on('column', function(col) { });
+q.on('partial', function(col) { });
+q.on('rowcount', function(count) { });
+q.on('row', function(row) { });
+q.on('done', function() { });
+q.on('submitted', function() { });
+q.on('open', function() { });
+q.on('closed', function() { });
+ ```
+
+#### obtain procedure manager ####
+
+```typescript
+
+var pm = conn.procedureMgr();
+
+```
+
+#### invoke a stored procedure with input params. ####
+
+```typescript
+
+pm.callproc(sp_name, [], function(err, results, output) { });
+
+```
+
+#### obtain table manager ####
+
+```typescript
+
+var tm = conn.tableMgr();
+
+```
+
+#### bind the manager to a target table ####
+
+```typescript
+
+tm.bind(table_name, function (bm) {});
+
+```
+
+#### insert using bulk manager with array of objects ####
+
+```typescript
+
+bm.insertRows([], function () {});
+
+```
+
+#### select with array of designated keys ####
+
+```typescript
+
+bm.selectRows([], function (err, res) {});
+
+```
+
+#### delete rows with array of designated keys. ####
+
+```typescript
+
+bm.deleteRows([], function () {});
+
+```
+
+#### modify rows via designated keys ####
+
+```typescript
+
+bm.updateRows([], function () {});
+
+```
+
+#### change the set of update columns to be modified via updateRows ####
+
+```typescript
+
+bm.setUpdateCols(updateCols);
+
+```
+
+#### return a summary object representing the bound table. ###
+
+```typescript
+
+res = bm.getSummary();
+
+```
+
+## Table Value Parameters ##
+
+From version 0.4.1 the library node supports Table Value Parameters
+
+please refer to [tvp.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/test/tvp.js) for examples
+
+assuming a type is created in the database 
+
+```sql
+
+CREATE TYPE TestTvpType AS TABLE (username nvarchar(30), age int, salary real)
+
+```
+
+use a connection object to get a Table representing this type.
+
+```javascript
+
+     function (asyncDone) {
+        theConnection.getUserTypeTable(tableTypeName, function (err, t) {
+          assert.ifError(err)
+          table = t
+          assert(table.columns.length === 3)
+          asyncDone()
+        })
+      }
+
+```
+
+add some rows to the table.
+
+``` javascript
+
+  var vec = [
+    {
+      username:'santa',
+      age:1000,
+      salary:0
+    },
+    {
+      username:'md',
+      age:28,
+      salary:100000
+    }
+  ]
+
+    function (asyncDone) {
+          // see above
+        table.addRowsFromObjects(vec)
+        asyncDone()
+    }
+
+```
+
+create a table parameter from the Table. This method can also accept an mssql Table type.
+
+```javascript
+
+    var tp = sql.TvpFromTable(table)
+
+```
+
+create a table in the datbase representing the type.
+
+```sql
+
+create TABLE TestTvp (
+    username nvarchar(30),
+    age int,
+    salary real
+)
+
+```
+
+add a stored procedure to insert to the table from the new type
+
+```sql
+
+create PROCEDURE InsertTestTvp
+@tvp TestTvpType READONLY
+AS
+BEGIN
+ set nocount on
+ INSERT INTO TestTvp
+ (
+   [username],
+   [age],
+   [salary]
+ )
+ SELECT
+    [username],
+    [age],
+    [salary]
+n FROM @tvp tvp
+END
+
+```
+
+invoke the stored procedure to insert records.
+
+```javascript
+
+      function (asyncDone) {
+        // see above to create a table
+        var tp = sql.TvpFromTable(table)
+        table.rows = []
+        theConnection.query('exec insertTestTvp @tvp = ?;', [tp], function (err) {
+          assert.ifError(err)
+          asyncDone()
+        })
+      },
+
+      function (asyncDone) {
+        theConnection.query('select * from ' + tableName, function (err, res) {
+          assert.ifError(err)
+          assert.deepEqual(vec, res)
+          asyncDone()
+        })
+      }
+
+```
+
+if an existing table exists. i.e. Employee - bind to it using tablem manager
+
+```javascript
+
+      function (asyncDone) {
+        var tableName = 'Employee'
+        var tm = theConnection.tableMgr()
+        tm.bind(tableName, function (bulk) {
+          bulkMgr = bulk
+          asyncDone()
+        })
+      }
+
+```
+
+then can get a sql representation of the table
+
+``` javascript
+
+      function (asyncDone) {
+        var sql = bulkMgr.asUserType()
+        theConnection.query(sql, function (err) {
+          assert.ifError(err)
+          asyncDone()
+        })
+      }
+
+```
+
+which is represented as below
+
+```sql
+
+CREATE TYPE EmployeeType AS TABLE (BusinessEntityID int, NationalIDNumber nvarchar(15), LoginID nvarchar(256), OrganizationNode hierarchyid, OrganizationLevel smallint, JobTitle nvarchar(50), BirthDate date, MaritalStatus nchar, Gender nchar, HireDate date, SalariedFlag bit, VacationHours smallint, SickLeaveHours smallint, CurrentFlag bit, rowguid uniqueidentifier, ModifiedDate datetime)
+
+```
+
+can also get a Table representing the database
+
+```javascript
+
+      function (asyncDone) {
+        var parsedJSON = helper.getJSON()
+        // construct a table type based on a table definition.
+        var table = bulkMgr.asTableType()
+        // convert a set of objects to rows representing the table
+        table.addRowsFromObjects(parsedJSON)
+        // use a type the native driver can understand, using column based bulk binding.
+        var tp = sql.TvpFromTable(table)
+        // can now use the tvp with the driver and bind all data in one go.
+        theConnection.query('select * from ?;', [tp], function(err, res) {
+          assert.deepEqual(res,parsedJSON)
+          asyncDone()
+        })
+      }
+
+```
+
 <a name="compiling"></a>
-### Compiling the c++ driver ###
+
+## Compiling the c++ driver ##
 
 1. ensure visual studio 2015 is installed, community edition should be fine. If you do not want the full IDE it is also possible to build with the tools available from Microsoft [here](https://www.microsoft.com/en-us/download/details.aspx?id=48159)
-2. make sure you have latest version of node installed.
-3. install node-gyp globally
-		npm install -g node-gyp
-4. download and install the git [client](https://git-scm.com/downloads)
-5. clone the code base 
-	git clone https://github.com/TimelordUK/node-sqlserver-v8.git msnodesqlv8
-6. start a shell command and cd into new folder. 
-	copy bindingdotgyp.old binding.gyp
-7. make sure [Python27](https://www.python.org/downloads/) is installed 
-8. node-gyp clean configure build --verbose --arch=x64
-9. if you wish to edit and compile code for Debug, open the generated solution file in VS2015. i.e. build\binding.sln
-10. copy the node.lib to Debug for example C:\Users\<usr>\.node-gyp\6.10.0\Debug from x64 folder.
-11. build from visual studio.
-12. to run this target change to debug mode from file [sqlserver.native.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/sqlserver.native.js)
+1. make sure you have latest version of node installed.
+1. install node-gyp globally :- npm install -g node-gyp
+1. download and install the git [client](https://git-scm.com/downloads)
+1. clone the code base :- git clone https://github.com/TimelordUK/node-sqlserver-v8.git msnodesqlv8
+1. start a shell command and cd into new folder :- copy bindingdotgyp.old binding.gyp
+1. make sure [Python27](https://www.python.org/downloads/) is installed 
+1. node-gyp clean configure build --verbose --arch=x64
+1. if you wish to edit and compile code for Debug, open the generated solution file in VS2015. i.e. build\binding.sln
+1. copy the node.lib to Debug for example C:\Users\<usr>\.node-gyp\6.10.0\Debug from x64 folder.
+1. build from visual studio.
+1. to run this target change to debug mode from file [sqlserver.native.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/sqlserver.native.js)
 
 <a name="async"></a>
-### Async Patterns ###
+
+## Async Patterns ##
 
 the msnodesqlv8 library works nicely with the brilliant library [asynquence](https://github.com/getify/asynquence) written by  Kyle Simpson.  Here it is possible to run many different sorts of patterns but using generators to manage an iteration of promises is particularly worth noting.
 
@@ -120,204 +541,22 @@ private prepare(): Promise<any> {
 }
 ```
 
-<a name="platforms"></a>
-### What Platforms does it support? ###
-
-[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6 and 7. [download node here](https://nodejs.org/en/download/). Binaries are currently provided for 0.12.x     [previous node releases](https://nodejs.org/en/download/releases/) but focus is on compatibility with later versions of Node.
-
-<a name="quality"></a>
-### Is the library production quality? ###
-
-The library is subjected to extensive testing in continuous test cycles to ensure stability and accuracy.  It is being used in production environments. 
-
-<a name="install"></a>
-### How to install? ###
-
-ensure you have an up to date version of node installed on your computer first :-
-
-	npm install msnodesqlv8
-
-to use the code in your node javascript having installed :-
-
-	var sql = require('msnodesqlv8');
-
-<a name="electron"></a>
-### Does this library support electron? ###
-
-Yes.  [Electron](http://electron.atom.io/) is a framework for creating native applications with web technologies.  This library now ships with compiled binaries that are compatible with Electron. 
-
-<a name="setappname"></a>
-### How do I set the app name on connection string? ###
-
-Use the 'APP=<id>' such as in the example below. [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/25) 
-
-	Driver={SQL Server Native Client 11.0}; APP=msnodesqlv8; Server=np:\.\pipe\LOCALDB#8704E301\tsql\query; Database={scratch}; Trusted_Connection=Yes
-
-<a name="api"></a>
-### the library API ###
-
-#### typescript type based information for this library.  [api](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/MsNodeSqlDriverApiModule.ts)
-
-```javascript
-import {MsNodeSqlDriverApiModule as v8} from './lib/MsNodeSqlDriverApiModule'
-
-import v8Connection = v8.v8Connection;
-import v8PreparedStatement = v8.v8PreparedStatement;
-import v8BindCb = v8.v8BindCb;
-import v8BulkMgr = v8.v8BulkTableMgr;
-import v8Error = v8.v8Error;
-
-export const sql: v8.v8driver = require('msnodesqlv8');
-```
-
-#### including library for use in node ####
-```javascript
-var sql = require('msnodesqlv8');
-export const sql: v8.v8driver = require('msnodesqlv8'); // typescript
-```
-
-#### open a connection with standard connection string ####
-```typescript
-sql.open(conn_str, function (err, conn) { });
-```
-
-#### open a connection with timeout ####
-```typescript
-sql.open( {conn_str : '', conn_timeout : 10}, function (err, conn) {});
-```    
-
-#### close an open connection ####
-
-```typescript
-conn.close(function () { });
-```
-
-#### query, error and the more flag ####
-
-When executing a query, the more flag may be used to indicate no further results will be returned. This optional paramater will be set true for example when queries of form 'select ....; select .....' are issued. 
-
-It is worth noting behaviour when a query such as below is executed.
-	
-	let severity = 9; // or 14 for immediate terminate
-	RAISERROR(`'User JS Error', ${severity}, 1);SELECT 1+1;`;
-
-here the first statement to run will be RAISEERROR.  When submitting severity code less than 14, the driver has an oppertunity to read the error code and proceed to returning results on the follwing query.  In this case the more flag will be set true and the error condition set.  A further callback can be expected with the results and err code not set.
-
-When error code is >= 14 the driver immediately terminates as odbc will not allow results to be obtained from further queries. In this case the more flag will be false and the err condition set to the RAISEERROR.
-
-This behaviour is demonstrated in following test code which loops forever executing this example to prove the connection will recover from a termination of this kind.
-
-	tool\t-busy14.bat
- 	node test\edge-case.js -t busy --delay=500 --severity=14
-
-	tool\t-busy9.bat
- 	node test\edge-case.js -t busy --delay=500 --severity=9
 
 
-#### query an opened connection no input parameters. ####
-```typescript
-var q = conn.query(sql, function (err, results, more) { });
-```
-
-#### query an opened connection with input parameters ####
-```typescript
-var q = conn.query(sql, [], function (err, results, more) { });
-```
-
-#### adhoc query i.e. open, query, close, callback ####
-```typescript
-sql.query(conn_str, q, [], function (err, results, more) { });
-```
-
-#### query an opened connection with timeout ####
-```typescript
-conn.query({query_str: '',query_timeout: 10},  (err, results, more) => {});
-```
-
-#### prepare a reusable statement on an open connection ####
-```typescript
-conn.prepare(select, function (err, ps) { });
-```
-
-#### execute using prepared statement and input vector of parameters.
-```typescript
-ps.preparedQuery([], function (err, res) { });
-```
-#### free a prepared statement when no longer required. ####
-```typescript
-ps.free(function () { });
-```
-
-#### listening to query events ####
-```typescript
-q.on('meta', function(meta) { });
-q.on('column', function(col) { });
-q.on('rowcount', function(count) { });
-q.on('row', function(row) { });
-q.on('done', function() { });
-q.on('error', function(err) { });
- ```
-
-#### obtain procedure manager ####
-```typescript
-var pm = conn.procedureMgr();
-```
-
-#### invoke a stored procedure with input params. ####
-```typescript
-pm.callproc(sp_name, [], function(err, results, output) { });
-```
-
-#### obtain table manager ####
-```typescript
-var tm = conn.tableMgr();
-```
-
-#### bind the manager to a target table ####
-```typescript
-tm.bind(table_name, function (bm) {});
-``` 
-#### insert using bulk manager with array of objects ####
-```typescript
-bm.insertRows([], function () {});
-```
-
-#### select with array of designated keys ####
-```typescript
-bm.selectRows([], function (err, res) {});
-```
-
-#### delete rows with array of designated keys. ####
-```typescript
-bm.deleteRows([], function () {});
-```
-
-#### modify rows via designated keys ####
-```typescript
-bm.updateRows([], function () {});
-```
-
-#### change the set of update columns to be modified via updateRows #### 
-```typescript
-bm.setUpdateCols(updateCols);
-```
-
-#### return a summary object representing the bound table. ###
-```typescript
-res = bm.getSummary();
-```
 
 <a name="user"></a>
-#### User Binding Of Parameters ####
+
+### User Binding Of Parameters ###
 
 By default, the driver will guess the appropriate type based on the type passed in. The api contains methods to force the driver to assign a given type if required.
 
 ```typescript
-conn.query("declare @v tinyint = ?; select @v as v", [sql.TinyInt(255)], 
+conn.query("declare @v tinyint = ?; select @v as v", [sql.TinyInt(255)],
         (err, res) => {});
 ```
 
 ```typescript
+
 Bit(v:number): any;
 BigInt(v:number): any;
 Int(v:number): any;
@@ -350,11 +589,12 @@ DateTime2(v:Date) : any;
 DateRound(v:Date) : any;
 SmallDateTime(v:Date) : any;
 DateTimeOffset(v:Date) : any;
+
 ```
 
-
 <a name="connecting"></a>
-### How to connect to a database. ###
+
+### How to connect to a database ###
 
 Ensure the module has been <a href="#install">installed</a> first.
 
@@ -363,19 +603,22 @@ A standard connection string can be used to open a connection to the database. N
 use the sql.open function :-
 
 ``` javascript
+
 var sql = require('msnodesqlv8');
 function connect() {
-	var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
+    var connStr = "Driver={SQL Server Native Client 11.0};Server=<host>;Database={scratch};Trusted_Connection=Yes;";
     sql.open(connStr, function (err, conn) {
-    	assert.ifError(err);
-        	// connection is now ready to use.
+        assert.ifError(err);
+        // connection is now ready to use.
     });
 }
+
 ```
 
 A Timeout in seconds can be specified to hand into the driver :-
 
 ``` javascript
+
 var sql = require('msnodesqlv8');
 function connect_timeout() {
     var co = {
@@ -389,9 +632,11 @@ function connect_timeout() {
         }
     });
 }
+
 ```
 
 <a name="procs"></a>
+
 ### Executing stored procedures ###
 
 use the connection procedure manager to execute stored procedures.
@@ -403,6 +648,7 @@ var pm = conn.procedureMgr();
 assuming a stored procedure exists in the database as below, where two input int are passed in, added together by the procedure and returned as an output parameter.
 
 ```sql
+
 USE [scratch]
 CREATE PROCEDURE [dbo].[test_sp_get_int_int](
     @num1 INT,
@@ -414,18 +660,21 @@ CREATE PROCEDURE [dbo].[test_sp_get_int_int](
         RETURN 99;
     END
 GO
+
 ```
 
 with a connection <a href="#connecting">opened</a>, the stored procedure manager can be used to execute :-
 
 ```javascript
+
 function exec_proc(conn) {
     var pm = conn.procedureMgr();
-	pm.callproc('test_sp_get_int_int', [10, 5], function(err, results, output) {
-	    var expected = [99, 15];
-	    assert.deepEqual(output, expected, "results didn't match");
+    pm.callproc('test_sp_get_int_int', [10, 5], function(err, results, output) {
+        var expected = [99, 15];
+        assert.deepEqual(output, expected, "results didn't match");
     });
 }
+
 ```
 
 The return value will always be the first member of the output vector.  In this case that value has been assigned 99.  Each output parameter in order will then appear, in this case we have the sum of the input parameters
@@ -434,6 +683,7 @@ On first invocation, the procedure manager will ask the server to return the met
 If you wish to see what information is stored for a procedure without actually executing it, the describe function may help.  It will callback with the associated meta data showing parameters and sql signature used to invoke the procedure.
 
 ```javascript
+
 function describe() {
     sql.open(connStr, function (err, conn) {
         assert.ifError(err);
@@ -443,22 +693,28 @@ function describe() {
         });
     });
 }
+
 ```
 
 Where no parameters are required, simply omit the array and provide name and callback function only :-
 
 ```javascript
+
 pm.callproc('test_no_param', function(err, results, output) {
 });
+
 ```
 
 A global timeout can be given in seconds to the procedure manager which will be sent to the driver on every call made through it.  Hence an error will be raised should the procedure not complete within the allocated time.
 
 ```javascript
+
 pm.setTimeout(2);
+
 ```
 
 <a name="prepared"></a>
+
 ### Prepared Statements ###
 
 If SQL statements are repeatedly executed many times during the execution of a node program, a user may choose to encapsulate some into stored procedures which are compiled server side.
@@ -468,6 +724,7 @@ An alternative now available is the use of prepared statements available in this
 Once a connection has been opened, the prepare function can be used to prepare a statement.  The provided callback is invoked with an object on which the preparedQuery will allow repeated invocations.  If necessary, different parameters can be included :-
 
 ```typescript
+
 function employeePrepare(done) {
     var query =
         `SELECT [ModifiedDate]
@@ -476,7 +733,7 @@ function employeePrepare(done) {
             ,[ModifiedDate]
         FROM [scratch].[dbo].[Employee]
             WHERE BusinessEntityID = ?`;
-	
+
 sql.open(connStr,  (err, conn) => {
     assert.ifError(err);
     conn.prepare(query, (e, ps) => {
@@ -491,6 +748,7 @@ sql.open(connStr,  (err, conn) => {
         });
     });
 }
+
 ```
 
 The prepared statement can be used until the free function is invoked.  This call is necessary to release the resources associated with the statement.  Clearly with poor client side management, leaks are possible.  Take care to ensure once the statement is finished with, the free function is called. A collection of the most frequently called statements can be collected by a client into a useful object for use throughout the application.
@@ -498,99 +756,119 @@ The prepared statement can be used until the free function is invoked.  This cal
 Some helper functions are avaialble for each prepared statement :-
 
 ```javascript
+
 var meta = ps.getMeta(); // column meta data reserved in driver
 var sql = ps.getSignature(); // the sql used to create prepared statement.
 var id = ps.getId();  // unique integer reprenting statement
+
 ```
 
 There are some more examples in the test file prepared.js.
 
 <a name="query"></a>
+
 ### Query ###
 
 for adhoc queries, a connection can opened, sql submitted and results collected all in one call.  The driver will close the connection when completed :-
 
 ```javascript
+
 function connectQuery() {
-	var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
-	sql.query(connStr, q, ['node is great'], function (err, res) {
-	    assert.ifError(err);
-	    console.log(res);
-	});
+    var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
+    sql.query(connStr, q, ['node is great'], function (err, res) {
+        assert.ifError(err);
+        console.log(res);
+    });
 }
+
 ```
 
 If the client will be submitting many queries within close proximity of time, it is probably better to open a connection explicitly.  This connection can then be used to make may calls.  This will generally be more efficient but will hold a connection to database open for the lifetime of the client.  Holding many connections can impact overall performance.   The design to use is therefore dependent on requirements.
 
 ```javascript
+
 function openQuery() {
     sql.open(connStr, function (err, conn) {
         assert.ifError(err);
         var q = "declare @s NVARCHAR(MAX) = ?; select @s as s";
         conn.query(q, ['node is great'], function (err, res) {
-	        assert.ifError(err);
-	        console.log(res);
+            assert.ifError(err);
+            console.log(res);
         });
     });
 }
+
 ```
 
 Where required, a timeout in seconds can be specified for a specific query.  In this case, an error will be raised should the query not return within the allocated period.
 
 ```javascript
+
 function timeout() {
-	sql.open(connStr, function (err, conn) {
-	var queryObj = {
-	    query_str: "waitfor delay \'00:00:10\';",
-	    query_timeout: 2
-	 };
-	
-	conn.query(queryObj, function (err, res) {  
+    sql.open(connStr, function (err, conn) {
+    var queryObj = {
+        query_str: "waitfor delay \'00:00:10\';",
+        query_timeout: 2
+    };
+
+    conn.query(queryObj, function (err, res) {
             assert(err != null);
             assert(err.message.indexOf('Query timeout expired') > 0);
         });
     })
 }
+
 ```
+
 ### query() vs queryRaw() ###
+
 If the query() function is used on the API, the raw row results returned by the database are converted to javascript objects such that an array of objects are returned, where each in the array represents a single row.
 
 however, raw rows can be fetched where an object is returned thus :-
 
 ```javascript
+
 {
     meta: [],
     rows: []
 }
+
 ```
 
 this is illustrated below where `res.rows` would be an array of arrays where each sub array contains each column.
 
 ```javascript
+
 function employee() {
     sql.open(connStr, function (err, conn) {
-	    conn.queryRaw("select * from Employee", function (err, res) {
-	        console.log(b);
-	        assert.ifError(err);
-	        console.log(res);
+       conn.queryRaw("select * from Employee", function (err, res) {
+           console.log(b);
+           assert.ifError(err);
+           console.log(res);
         });
     });
 }
+
 ```
 
 <a name="cancel"></a>
+
 ### Cancel ###
 
-From version 0.3.1 onwards the library now supports query cancel.  This can only be achieved with queries submitted on polling based statements.  
+From version 0.3.1 onwards the library now supports query cancel.  This can only be achieved with queries submitted on polling based statements.
 
 ```javascript
+
     sql.PollingQuery("waitfor delay \'00:00:20\';")
+
 ```
+
 examples are provided in the unit test file below.
 
 [querycancel.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/test/querycancel.js)
 
 ```javascript
+
        var q = theConnection.query(sql.PollingQuery("waitfor delay \'00:00:20\';"), function (err) {
             assert(err);
             assert(err.message.indexOf('Operation canceled') > 0);
@@ -600,6 +878,7 @@ examples are provided in the unit test file below.
         q.cancelQuery(function (err) {
             assert(!err);
         });
+
 ```
 
 in the above example, the driver is instructed to use polling based query submission, thus allowing the cancelQuery function to be called.  In polling mode, performance is reduced, this will not be noticed for long running queries but will for large numbers of short running queries.  Hence this mode by default is switched off and for any applications not using cancel based queries the driver behaves exactly as before.   
@@ -607,6 +886,7 @@ in the above example, the driver is instructed to use polling based query submis
 prepared queries can also be cancelled as shown in the example below. Note the submitted event is used to indicate when a query has actually been sent to the c++ driver.  If a cancel is issued on a statement before submission it will be "soft" removed from the work queue and hence never submitted to the driver. This would be the case on back to back queries sent through the connection where the driver will work to complete one whilst holding back the rest.
 
 ```javascript
+
         var fns = [
             function (async_done) {
                 theConnection.prepare(sql.PollingQuery(s), function (err, pq) {
@@ -634,10 +914,13 @@ prepared queries can also be cancelled as shown in the example below. Note the s
         async.series(fns, function () {
             test_done();
         })
+
 ```
+
 cancel can also be called on a stored proc call, in this case polling needs to be enabled on the proc manager itself.
 
 ```javascript
+
             function (async_done) {
                 var pm = theConnection.procedureMgr();
                 pm.setPolling(true); // allow polling 
@@ -651,11 +934,13 @@ cancel can also be called on a stored proc call, in this case polling needs to b
                         assert(!err);
                     });
                 });
+
 ```
 
 an error is expected when trying to cancel a query running on a blocked statement. This will be reported on the callback to the cancel and the execuring query will remain executing to completion.
 
 ```javascript
+
         var q = theConnection.query("waitfor delay \'00:00:3\';", function (err) {
             assert(!err);
             test_done();
@@ -665,49 +950,57 @@ an error is expected when trying to cancel a query running on a blocked statemen
             assert(err);
             assert(err.message.indexOf('only supported') > 0);
         });
+
 ```
 
 <a name="events"></a>
-## subscribing to driver events.
+
+## subscribing to driver events ##
 
 When executing a query, certain events will be raised by the driver as it progresses. These events can be useful for debugging or drilling into performance measurements.  The examples below show how to subscribe to these events.
 
 ```javascript
+
 var s = "select top 1 id, name, type, crdate from sysobjects so where so.type='U'";
 console.log(s);
 var q = conn.query(s, function (err, res) {
-	assert.ifError(err);
-	console.log("res.length = " + res.length);
-	console.log(res);
+    assert.ifError(err);
+    console.log("res.length = " + res.length);
+    console.log(res);
 });
-	
+
 q.on('meta', function(meta) {
-	console.log('meta[0].name = ' + meta[0].name);
+    console.log('meta[0].name = ' + meta[0].name);
 });
-	
+
 q.on('column', function(col) {
-	console.log('column = ' + col);
+    console.log('column = ' + col);
 });
-	
+
 q.on('rowcount', function(count) {
-	console.log('rowcount = ' + count);
+    console.log('rowcount = ' + count);
 });
-	
+
 q.on('row', function(row) {
-	console.log('row = ' + row);
+    console.log('row = ' + row);
 });
-	
+
 q.on('done', function() {
-	console.log('done');
+    console.log('done');
 });
-	
+
 q.on('error', function(err) {
+    console.log(err);
+});
+
+q.on('warning', function(err) {
     console.log(err);
 });
 
 q.on('submitted', function(q) {  // when driver is actually working this query.
     console.log(JSON.stringify(q);
 });
+
 ```
 
 <a name="tables"></a>
@@ -716,23 +1009,29 @@ q.on('submitted', function(q) {  // when driver is actually working this query.
 The connection table manager can be useful in interacting with a single table :-
 
 ```javascript
+
 var tm = conn.tableMgr();
+
 ```
 
 to interact with a specific table, first invoke bind and provide a callback which will be invoked when the manager is ready :-
 
 ```javascript
+
 tm.bind('Employee', onBind);
+
 ```
 
 now insert some rows into the table.
 
 ```javascript
+
 function onBind(bulkMgr) {
-	// get an array of objects represented by the bound table.
-	var parsedJSON = helper.getJSON();
-	bulkMgr.insertRows(parsedJSON, insertDone);
+    // get an array of objects represented by the bound table.
+    var parsedJSON = helper.getJSON();
+    bulkMgr.insertRows(parsedJSON, insertDone);
 }
+
 ```
 
 note that this is achieved with a single transaction to the server as memory is reserved for the entire insert, hence this can save network overhead of individual insert statements.
@@ -740,25 +1039,27 @@ note that this is achieved with a single transaction to the server as memory is 
 updates can also be sent against a set of rows in one transaction. For example, update column ModifiedDate based on primary key BusinessEntityID :-
 
 ```javascript
+
 function insertDone(err, res) {
     assert.ifError(err);
     assert(res.length == 0);
-	var newDate = new Date("2015-01-01T00:00:00.000Z");
-	var modifications = [];
-	parsedJSON.forEach(function(emp) {
+    var newDate = new Date("2015-01-01T00:00:00.000Z");
+    var modifications = [];
+    parsedJSON.forEach(function(emp) {
         emp.ModifiedDate = newDate;
         modifications.push( {
             BusinessEntityID : emp.BusinessEntityID,
             ModifiedDate : newDate
-	    });
-	});
-	var updateCols = [];
-	updateCols.push({
-		name : 'ModifiedDate'
-	});
-	bulkMgr.setUpdateCols(updateCols);
-	bulkMgr.updateRows(modifications, updateDone);
+        });
+    });
+    var updateCols = [];
+    updateCols.push({
+      name : 'ModifiedDate'
+    });
+    bulkMgr.setUpdateCols(updateCols);
+    bulkMgr.updateRows(modifications, updateDone);
 }
+
 ```
 
 Note in the above example, the modified vector from parsedJSON could also be sent to the driver for the update.  The method setUpdateCols is required to indicate which columns are being modified.
@@ -766,49 +1067,58 @@ Note in the above example, the modified vector from parsedJSON could also be sen
 The summary can be used to re-assign all updateable columns :-
 
 ```javascript
+
 function updateDone(err, res) {
     assert.ifError(err);
 	assert(res.length == 0);
     var summary = bulkMgr.getSummary();
 	bulkMgr.setUpdateCols(summary.assignableColumns);
 }
+
 ```
 
 A batch size can be specified where the input vector is split and submitted in sets of that batch size.
 
 ```javascript
+
 bulkMgr.setBatchSize(batchSize);
+
 ```
 
 Rows can also be fetched based for example on primary key :-
 
 ```javascript
+
 function insertDone(err, res) {
     assert.ifError(err);
-	var keys = extractKey(parsedJSON, 'LoginID');
-	bulkMgr.selectRows(keys, bulkDone);
+    var keys = extractKey(parsedJSON, 'LoginID');
+    bulkMgr.selectRows(keys, bulkDone);
 }
+
 ```
 
 Where non primary key selects are required, use the setWhereCols function :-
 
 ```javascript
+
 function insertDone(err, res) {
     assert.ifError(err);
-	var whereCols = [];
-	whereCols.push({
-	    name : 'LoginID'
-	});
-	var parsedJSON = helper.getJSON();
-	var keys = extractKey(parsedJSON, 'LoginID');
-	bulkMgr.setWhereCols(whereCols);
-	bulkMgr.selectRows(keys, bulkDone);
+    var whereCols = [];
+    whereCols.push({
+        name : 'LoginID'
+    });
+    var parsedJSON = helper.getJSON();
+    var keys = extractKey(parsedJSON, 'LoginID');
+    bulkMgr.setWhereCols(whereCols);
+    bulkMgr.selectRows(keys, bulkDone);
 }
+
 ```
 
 Rows can also be deleted based on the where condition :-
 
 ```javascript
+
 function insertDone(err, res) {
     assert.ifError(err);
     var whereCols = [];
@@ -819,12 +1129,15 @@ function insertDone(err, res) {
 	var keys = extractKey(parsedJSON, 'LoginID');
 	bulkMgr.setWhereCols(whereCols);
 	bulkMgr.deleteRows(results, bulkDone);
+
 }
+
 ```
 
 Note, that the table mananger can be used along with prepared statements such as below where the table manager is used to fetch column data for a table, and then a prepared statement used against the generated select signature.
 
 ```javascript
+
 	// use the select signature to construct a prepared query.
 function(async_done) {
 	var summary = bulkMgr.getSummary();
@@ -840,6 +1153,7 @@ function(async_done) {
 		});
 	});
 }
+
 ```
 
 ### summary of table manager api. ###
@@ -847,22 +1161,25 @@ function(async_done) {
 In summary, the table manager can help when interacting with individual tables by allowing objects to be inserted, updated, deleted and selected.
 
 ```typescript
+
 bulkMgr.insertRows([], cb); // bulk insert objects.
 bulkMgr.selectRows([], cb); // select based on where columns.
 bulkMgr.deleteRows([], cb); // delete based on where columns.
 bulkMgr.updateRows([], cb); // update based on where columns.
-	
+
 bulkMgr.setBatchSize(batchSize); // submit vector in batches to server.
 bulkMgr.setWhereCols([]); // set the where condition for select,delete and update.
 bulkMgr.setUpdateCols([]); // set which columns will be updated from input vector.
-	
+
 bulkMgr.getMeta(); // obtain interesting information for bound table.
 bulkMgr.columns(); // all columns for the table.
 bulkMgr.getSummary(); // gives sql signatures for the table.
+
 ```
 
 <a name="examples"></a>
-## what is easiest way to see library being used.?
+
+## what is easiest way to see library being used ##
 
 [mssql-demo.js](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/mssql-demo.js)
 
@@ -873,8 +1190,10 @@ make sure an instance of database is available to connect too.  Edit the connect
 from command line, navigate to where the npm module has been installed :-
 
 ```javascript
-	admin@DESKTOP MINGW64 ~/dev/js/test/node_modules/node-sqlserver-v8 (master)
-	$ node mssql-demo.js
+
+    admin@DESKTOP MINGW64 ~/dev/js/test/node_modules/node-sqlserver-v8 (master)
+    $ node mssql-demo.js
+
 ```
 
 The demo is divided into a set of distinct areas.  Open the file, look for the `var demos` array and edit down to 1 or more tests to focus on a particular area.  Hopefully the demo file provides some snippets which can be copied for use in your own programs.
@@ -882,9 +1201,11 @@ The demo is divided into a set of distinct areas.  Open the file, look for the `
 If no SQL server instance is available to connect too, or indeed simply as an excellent test environment [sqllocaldb](https://www.microsoft.com/en-in/download/details.aspx?id=42299&WT.mc_id=rss_alldownloads_devresources&wa=wsignin1.0) is highly recommended. Select SqlLocalDB.msi and install.  Once complete, from a command shell prompt (cmd), use the following commands :-
 
 ```javascript
+
 sqllocaldb create node
 sqllocaldb start node
 sqllocaldb info node
+
 ```
 
 The create command is only required to be run once. Next, if not already installed, download SQLManagementStudio_x64_ENU.exe from same location (or x86 for 32 bit platforms). If you do any work at all with SQL server this is a superb and invaluable full featured IDE to develop and run SQL.
