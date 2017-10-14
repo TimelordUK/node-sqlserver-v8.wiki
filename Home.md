@@ -16,7 +16,7 @@
 1. [Executing A Query](#executing-a-query)
 1. [Cancel A Query](#cancel-a-query)
 1. [Subscribing To Driver Events](#subscribing-to-driver-events)
-1. [Executing Stored Procedures](#Executing-stored-procedures)
+1. [Executing Stored Procedures](#executing-stored-procedures)
 1. [Table Binding](#table-binding)
 1. [Prepared Statements](#prepared-statements)
 1. [Easiest Way To See Library Being Used](#easiest-way-to-see-library-being-used)
@@ -733,6 +733,24 @@ As an alternative, a procedure object can be fetched by an application where a c
               ___return___: 99
             }]
             assert.deepEqual(results, expected, 'results didn\'t match')
+            asyncDone()
+          })
+        })
+      }
+
+```
+
+```javascript
+
+      function (asyncDone) {
+        var pm = theConnection.procedureMgr()
+        pm.get(spName, function (proc) {
+          var count = pm.getCount()
+          assert.equal(count, 1)
+          proc.call([10, 5], function (err, results, output) {
+            var expected = [99, 15]
+            assert.ifError(err)
+            assert.deepEqual(output, expected, 'results didn\'t match')
             asyncDone()
           })
         })
