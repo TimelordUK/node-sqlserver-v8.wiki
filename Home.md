@@ -1013,6 +1013,12 @@ an error is expected when trying to cancel a query running on a blocked statemen
 
 When executing a query, certain events will be raised by the driver as it progresses. These events can be useful for debugging or drilling into performance measurements.  The examples below show how to subscribe to these events.
 
+Note if not callback is provided and an all event streaming approach is taken, one advantage is data is handed back without being cached in the driver.  When the result set becomes large this can be a substantial amount of memory whilst the row set is read to completion.
+
+By processing data via the streaming api a more efficient approach can be taken and reduce large volitity in memory footprint.
+
+It should be noted that a large single column (e.g. 50k binary or text) will result in many smaller transactions between the driver and javascript until the entire column is read.  In this case the data is held before being released and freed via the column event.
+
 ```javascript
 
 var s = "select top 1 id, name, type, crdate from sysobjects so where so.type='U'";
@@ -1027,8 +1033,8 @@ q.on('meta', function(meta) {
     console.log('meta[0].name = ' + meta[0].name);
 });
 
-q.on('column', function(col) {
-    console.log('column = ' + col);
+q.on('column', function(colIndex, data) {
+    console.log('column = ' + colIndex);
 });
 
 q.on('rowcount', function(count) {
