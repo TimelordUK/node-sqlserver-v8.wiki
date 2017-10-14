@@ -1013,7 +1013,7 @@ an error is expected when trying to cancel a query running on a blocked statemen
 
 When executing a query, certain events will be raised by the driver as it progresses. These events can be useful for debugging or drilling into performance measurements.  The examples below show how to subscribe to these events.
 
-Note if not callback is provided and an all event streaming approach is taken, one advantage is data is handed back without being cached in the driver.  When the result set becomes large this can be a substantial amount of memory whilst the row set is read to completion.
+Note if no callback is provided and an all event streaming approach is taken, one advantage is data is handed back without being cached in the driver.  When the result set becomes large this can be a substantial amount of memory whilst the row set is read to completion.
 
 By processing data via the streaming api a more efficient approach can be taken and reduce large volitity in memory footprint.
 
