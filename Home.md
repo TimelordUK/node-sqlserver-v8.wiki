@@ -36,7 +36,7 @@ Please give the module a try and feel free to offer suggestions for improvement.
 
 ## Supported Platforms ##
 
-[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6, 7 and 8. [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).  Node version 0 is not supported from 0.4.1.
+[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6, 7, 8 and 9. [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).  Node version 0 is not supported from 0.4.1.
 
 ## Production Quality ##
 
