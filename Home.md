@@ -4,6 +4,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/TimelordUK/node-sqlserver-v8.svg)](https://github.com/TimelordUK/node-sqlserver-v8/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/TimelordUK/node-sqlserver-v8.svg)](https://github.com/TimelordUK/node-sqlserver-v8/issues)
 [![npm](https://img.shields.io/npm/dm/msnodesqlv8.svg)]() 
+[![npm](https://img.shields.io/npm/dy/msnodesqlv8.svg)]()
 
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
