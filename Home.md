@@ -1,6 +1,8 @@
 # NODE-SQLSERVER-V8 #
 
-[![Build status](https://ci.appveyor.com/api/projects/status/7swf644d37pqdmuj/branch/master?svg=true)](https://ci.appveyor.com/project/TimelordUK/node-sqlserver-v8/branch/master) [![npm version](https://badge.fury.io/js/msnodesqlv8.svg)](https://badge.fury.io/js/msnodesqlv8) [![npm](https://img.shields.io/npm/dm/localeval.svg)](https://www.npmjs.com/package/msnodesqlv8) 
+[![Build status](https://ci.appveyor.com/api/projects/status/7swf644d37pqdmuj/branch/master?svg=true)](https://ci.appveyor.com/project/TimelordUK/node-sqlserver-v8/branch/master) [![npm version](https://badge.fury.io/js/msnodesqlv8.svg)](https://badge.fury.io/js/msnodesqlv8) 
+https://img.shields.io/github/stars/TimelordUK/node-sqlserver-v8.svg
+
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
 1. [Is the library production quality?](#production-quality)
