@@ -566,6 +566,29 @@ async function test (request, response) {
     response.end(err.message)
   }
 }
+
+\\ use any conversion utility ....
+
+function toPromise (f) {
+  return function (args) {
+    return new Promise((resolve, reject) => {
+      function handler (err, res) {
+      if (err) {
+        reject(err)
+      } else {
+        resolve(res)
+      }
+    }
+
+    if (args) {
+      f(args, handler)
+    } else {
+      f(handler)
+    }
+  })
+  }
+}
+
 ```
 
 the msnodesqlv8 library works nicely with the brilliant library [asynquence](https://github.com/getify/asynquence) written by  Kyle Simpson.  Here it is possible to run many different sorts of patterns but using generators to manage an iteration of promises is particularly worth noting.
