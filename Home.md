@@ -541,6 +541,33 @@ can also get a Table representing the database table
 
 ## Async Patterns ##
 
+can convert the API easily into a promise based API
+
+```javascript
+async function test (request, response) {
+  response.statusCode = 200
+  response.setHeader('Content-Type', 'text/plain')
+
+  let sqlOpen = toPromise(sql.open)
+  try {
+    let connection = await sqlOpen(connectionString)
+    let connectionQuery = toPromise(connection.queryRaw)
+    try {
+      let d = new Date()
+      let data = await connectionQuery(query)
+      let elapsed = new Date() - d
+      response.end(JSON.stringify(data, null, 4))
+      let close = toPromise(sql.close)
+      await close()
+    } catch (err) {
+      response.end(err.message)
+    }
+  } catch (err) {
+    response.end(err.message)
+  }
+}
+```
+
 the msnodesqlv8 library works nicely with the brilliant library [asynquence](https://github.com/getify/asynquence) written by  Kyle Simpson.  Here it is possible to run many different sorts of patterns but using generators to manage an iteration of promises is particularly worth noting.
 
 here the little promise based [wrapper](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/lib/MsNodeSqWrapperModule.ts) has been used to provide promises around the driver.  This code and others like it can be found in the wrapper [test](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/DriverModuleTest.js)
