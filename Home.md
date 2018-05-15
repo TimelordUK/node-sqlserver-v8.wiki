@@ -89,6 +89,8 @@ the driver on detecting variant type will query underlying type information and 
 
 ## Long Strings ##
 
+from 0.6 this is not necessary, the driver will automatically choose correct binding.
+
 see [issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/24)
 
 use one of the user binding functions which will force the driver to use the specified binding type rather than guessing from the input data.  In this case WLongVarChar should resolve the issue of binding large strings.
