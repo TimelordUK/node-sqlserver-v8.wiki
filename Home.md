@@ -22,6 +22,7 @@
 1. [Executing A Query](#executing-a-query)
 1. [Cancel A Query](#cancel-a-query)
 1. [Subscribing To Driver Events](#subscribing-to-driver-events)
+1. [Capturing Print Output](#capture-print)
 1. [Executing Stored Procedures](#executing-stored-procedures)
 1. [Table Binding](#table-binding)
 1. [Prepared Statements](#prepared-statements)
@@ -249,11 +250,11 @@ ps.free(function () { });
 
 ```typescript
 
-q.on('error', function(err) { });
+q.on('error', function(err) { }); // Error type i.e. e.message
 q.on('warning', function(err) { });
 q.on('meta', function(meta) { });
 q.on('column', function(col) { });
-q.on('partial', function(col) { });
+q.on('info', function(e) { }); // Error type i.e. e.message
 q.on('rowcount', function(count) { });
 q.on('row', function(row) { });
 q.on('done', function() { });
@@ -1056,17 +1057,48 @@ q.on('done', function() {
 });
 
 q.on('error', function(err) {
-    console.log(err);
+    console.log(err.message);
 });
 
-q.on('warning', function(err) {
-    console.log(err);
+q.on('info', function(err) {
+    console.log(err.message);
 });
 
 q.on('submitted', function(q) {  // when driver is actually working this query.
     console.log(JSON.stringify(q);
 });
 
+```
+
+### Capture Print ###
+
+use the info event as illustrated below.
+
+```javascript
+       sql.open(conn_str, (err, conn) => {
+            if (err) {
+                throw err;
+            }
+            let x = 1;
+            if (err) {
+                throw err;
+            }
+
+            setInterval(() => {
+                let q = conn.query(`print 'JS status message ${x}'; SELECT ${x} + ${x} as res;SELECT ${x} * ${x} as res2`,
+                    (err, results, more) => {
+                        if (more && !err && results && results.length === 0) {
+                            return;
+                        }
+                        console.log(`[${x}] more = ${more} err ${err} results ${JSON.stringify(results)}`);
+                        if (more) return;
+                        ++x;
+                    });
+                q.on('info', (e:Error) => {
+                    console.log(`print: ${e.message.substr(e.message.lastIndexOf(']') + 1)}`)
+                })
+            }, delay);
+        });
 ```
 
 ### Table Binding ###
