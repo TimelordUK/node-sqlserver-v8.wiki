@@ -8,6 +8,7 @@
 
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
+1. [Sequelize Compatibility?](#sequelize-compatibility)
 1. [Is the library production quality?](#production-quality)
 1. [How to install](#install)
 1. [Does this library support electron?](#electron-support)
@@ -44,6 +45,105 @@ Please give the module a try and feel free to offer suggestions for improvement.
 ## Supported Platforms ##
 
 [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6, 7, 8 and 9. [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).  Node version 0 is not supported from 0.4.1.
+
+## Sequelize Compatibility
+
+the library now has direct support for [sequelze](https://www.npmjs.com/package/sequelize), the popular JS ORM. Simply configure sequelize to point to dialectModulePath directly under msnodesqlv8/lib/sequelize
+
+[example](https://github.com/TimelordUK/node-sqlserver-v8/tree/master/samples/javascript/sequelize.js)
+
+```js
+const Sequelize = require('sequelize')
+
+let sequelize = new Sequelize({
+  dialect: 'mssql',
+  dialectModulePath: 'msnodesqlv8/lib/sequelize',
+  dialectOptions: {
+    'user': '',
+    'password': '',
+    'database': 'scratch',
+    'connectionString': 'Driver={SQL Server Native Client 11.0};Server= np:\\\\.\\pipe\\LOCALDB#2DD5ECA9\\tsql\\query;Database=scratch;Trusted_Connection=yes;',
+    'options': {
+      'driver': 'SQL Server Native Client 11.0',
+      'trustedConnection': true,
+      'instanceName': ''
+    }
+  },
+  pool: {
+    min: 0,
+    max: 5,
+    idle: 10000
+  }
+})
+
+function createUserModel () {
+  return sequelize.define('user', {
+    username: {
+      type: Sequelize.STRING
+    },
+    job: {
+      type: Sequelize.STRING
+    }
+  })
+}
+
+function userModel () {
+  return new Promise(async (resolve, reject) => {
+    let user = createUserModel()
+    // force: true will drop the table if it already exists
+    await user.sync({ force: true })
+    await Promise.all([
+      user.create({
+        username: 'techno01',
+        job: 'Programmer'
+      }),
+      user.create({
+        username: 'techno02',
+        job: 'Head Programmer'
+      }),
+      user.create({
+        username: 'techno03',
+        job: 'Agile Leader'
+      })
+    ]).catch((e) => reject(e))
+
+    let id1 = await user.findByPk(3)
+    console.log(JSON.stringify(id1, null, 4))
+
+    let agile = await user.findOne({
+      where: { job: 'Agile Leader' }
+    })
+    console.log(JSON.stringify(agile, null, 4))
+
+    let all = await user.findAll()
+    console.log(JSON.stringify(all, null, 4))
+
+    let programmers = await user
+      .findAndCountAll({
+        where: {
+          job: {
+            [Sequelize.Op.like]: '%Programmer'
+          }
+        },
+        limit: 2
+      })
+    console.log(programmers.count)
+    const dataValues = programmers.rows.reduce((aggregate, latest) => {
+      aggregate.push(latest.dataValues)
+      return aggregate
+    }, [])
+    console.log(dataValues)
+
+    resolve()
+  })
+}
+
+userModel().then(() => {
+  sequelize.close()
+  console.log('done')
+})
+
+```
 
 ## Production Quality ##
 
