@@ -12,6 +12,7 @@
 1. [Is the library production quality?](#production-quality)
 1. [How to install](#install)
 1. [Does this library support electron?](#electron-support)
+1. [electron troubleshoot](#electron-trouble-shoot)
 1. [How do I set the app name on connection string?](#set-app-name)
 1. [How does the driver handle SQL_VARIANT types](#handling-variant)
 1. [Errors when passing strings > 2k in length.](#long-strings)
@@ -21,6 +22,8 @@
 1. [Async Patterns](#async-patterns)
 1. [Connecting](#connecting)
 1. [Executing A Query](#executing-a-query)
+1. [Geography Types](#geography)
+1. [Pause A Query](#pause-a-query)
 1. [Cancel A Query](#cancel-a-query)
 1. [Subscribing To Driver Events](#subscribing-to-driver-events)
 1. [Capturing Print Output](#capture-print)
@@ -166,6 +169,22 @@ to use the code in your node javascript having installed :-
 ## Electron Support ##
 
 Yes.  [Electron](http://electron.atom.io/) is a framework for creating native applications with web technologies.  This library now ships with compiled binaries that are compatible with Electron.
+
+## Electron Troubleshoot ##
+
+some information in this thread may be of use in trying to complile against electron
+
+[electron-issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/80) 
+
+``` json
+"scripts": {
+    "copybinding": "copy .\\node_modules\\msnodesqlv8\\bindingdotgyp.old .\\node_modules\\msnodesqlv8\\binding.gyp",
+    "rebuild": "cd .\\node_modules\\.bin\\ && electron-rebuild -f -w msnodesqlv8 --module-dir ..\\..\\",
+    "movenode": "move .\\node_modules\\msnodesqlv8\\bin\\win32-x64-69\\msnodesqlv8.node .\\node_modules\\msnodesqlv8\\lib\\bin\\msnodesqlv8.node",
+    "postinstall": "npm run copybinding && npm run rebuild && npm run movenode",
+    ...
+},
+```
 
 ## Set App Name ##
 
@@ -1067,8 +1086,216 @@ function employee() {
 }
 
 ```
+### pause A Query ###
+
+examples can be seen [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/unit.tests/pause.js)
+
+It may be necessary in stream mode to periodically pause a query to process a set of rows before resuming the next batch.  This can be done as follows using the pauseQuery and resumeQuery API.
+
+```javascript
+
+  test('pause a large query every 100 rows', testDone => {
+    let expected = 0
+    const q0 = theConnection.query(`select top 3000 * from syscolumns`)
+    q0.on('row', () => {
+      ++expected
+    })
+    let rows = 0
+    const q = theConnection.query(`select top 3000 * from syscolumns`)
+    q.on('error', (e) => {
+      assert.ifError(e)
+    })
+    q.on('row', () => {
+      ++rows
+      if (rows % 100 === 0) {
+        q.pauseQuery()
+        setTimeout(() => {
+          q.resumeQuery()
+        }, 50)
+      }
+    })
+    q.on('done', () => {
+      assert.strictEqual(expected, rows)
+      testDone()
+    })
+  })
+
+```
+
+a paused query can be cancelled without having to be in a polling mode.
+
+```javascript
+
+  test('pause a large query and cancel without resume', testDone => {
+    let rows = 0
+    const q = theConnection.query(`select top 3000 * from syscolumns`)
+    q.on('error', (e) => {
+      assert.ifError(e)
+    })
+    q.on('row', () => {
+      ++rows
+      if (rows % 100 === 0) {
+        q.pauseQuery()
+        setTimeout(() => {
+          q.cancelQuery(() => {
+            testDone()
+          })
+        }, 50)
+      }
+    })
+  })
+
+```
+if a new query is submitted using a connection with a pending paused query then the paused is killed to allow the next to execute.
+
+``` javascript
+
+  test('pause a large query to only get 10 rows then submit new query whilst other paused (first killed)', testDone => {
+    const q = theConnection.query(`select top 3000 * from syscolumns`)
+    const pauseAt = 10
+    let rows = 0
+    q.on('error', (e) => {
+      assert.ifError(e)
+    })
+    q.on('row', () => {
+      ++rows
+      if (rows % 10 === 0) {
+        q.pauseQuery()
+        setTimeout(() => {
+          assert.strictEqual(pauseAt, rows)
+          // submit a new query will kill previous
+          theConnection.query(`select top 3000 * from syscolumns`, (err, res) => {
+            assert.ifError(err)
+            assert(Array.isArray(res))
+            testDone()
+          })
+        }, 200)
+      }
+    })
+  })
+
+```
+
+### Geography ###
+
+examples can be seen [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/unit.tests/geography.js)
+
+for example using procedure
+
+``` sql
+
+create PROCEDURE InsertGeographyTvp @tvp geographyTvpType READONLY
+       AS
+       BEGIN
+       set nocount on
+       INSERT INTO spatial_test
+       (
+          GeogCol1
+        )
+        SELECT  (case
+        when GeogCol1 like 'POINT%'
+        then geography::STPointFromText([GeogCol1], 4326)
+        when GeogCol1 like 'LINE%'
+        then geography::STLineFromText([GeogCol1], 4326)
+        when GeogCol1 like 'POLY%'
+        then geography::STPolyFromText([GeogCol1], 4326)
+        end )
+  n FROM @tvp tvp
+  END
+```
+where table and type is 
+
+``` sql
+
+CREATE TABLE spatial_test ( id int IDENTITY (1,1), GeogCol1 geography, GeogCol2 AS GeogCol1.STAsText() )
+create type ${tableTypeName} AS TABLE ([GeogCol1] nvarchar (2048))`
+
+```
+
+then can send a set of geography types in one go
+
+``` javascript
+
+test('use tvp to insert geography LINESTRING, POINT and POLYGON using pm in 1 call', testDone => {
+    let table
+    let procedure
+    const coordinates = geographyHelper.getCoordinates()
+    const lines = geographyHelper.asLines(coordinates)
+    const points = geographyHelper.asPoints(coordinates)
+    const polygon = geographyHelper.asPoly(coordinates)
+    const allGeography = lines.concat(points).concat(polygon)
+    const expected = geographyHelper.asExpected(allGeography)
+    const fns = [
+
+      asyncDone => {
+        geographyHelper.createGeographyTable(async, theConnection, t => {
+          table = t
+          asyncDone()
+        })
+      },
+
+      asyncDone => {
+        const pm = theConnection.procedureMgr()
+        pm.get('InsertGeographyTvp', p => {
+          assert(p)
+          procedure = p
+          asyncDone()
+        })
+      },
+      asyncDone => {
+        allGeography.forEach(l => {
+          // each row is represented as an array of columns
+          table.rows[table.rows.length] = [l]
+        })
+        const tp = sql.TvpFromTable(table)
+        table.rows = []
+        procedure.call([tp], err => {
+          assert.ifError(err)
+          asyncDone()
+        })
+      },
+      asyncDone => {
+        theConnection.query(geographyHelper.selectSql, (err, res) => {
+          assert.ifError(err)
+          assert(res.length === allGeography.length)
+          assert.deepStrictEqual(res, expected)
+          asyncDone()
+        })
+      }
+    ]
+
+    async.series(fns, () => {
+      testDone()
+    })
+  })
+```
 
 ### Cancel A Query ###
+
+easiest way to cancel now is probably with pause then cancel
+
+``` javascript
+
+  test('pause a large query and cancel without resume', testDone => {
+    let rows = 0
+    const q = theConnection.query(`select top 3000 * from syscolumns`)
+    q.on('error', (e) => {
+      assert.ifError(e)
+    })
+    q.on('row', () => {
+      ++rows
+      if (rows % 100 === 0) {
+        q.pauseQuery()
+        setTimeout(() => {
+          q.cancelQuery(() => {
+            testDone()
+          })
+        }, 50)
+      }
+    })
+  })
+
+```
 
 From version 0.3.1 onwards the library now supports query cancel.  This can only be achieved with queries submitted on polling based statements.
 
