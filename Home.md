@@ -21,6 +21,7 @@
 1. [User Binding](#user-binding)
 1. [Async Patterns](#async-patterns)
 1. [Connecting](#connecting)
+1. [ConnectionPool](#pool)
 1. [Executing A Query](#executing-a-query)
 1. [Geography Types](#geography)
 1. [Pause A Query](#pause-a-query)
@@ -49,7 +50,7 @@ Please give the module a try and feel free to offer suggestions for improvement.
 
 [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6, 7, 8 and 9. [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).  Node version 0 is not supported from 0.4.1.
 
-## Sequelize Compatibility
+## Sequelize Compatibility ##
 
 the library now has direct support for [sequelize](https://www.npmjs.com/package/sequelize), the popular JS ORM. Simply configure sequelize to point to dialectModulePath directly under msnodesqlv8/lib/sequelize
 
@@ -201,7 +202,6 @@ Driver={SQL Server Native Client 11.0}; APP=msnodesqlv8; Server=np:\.\pipe\LOCAL
 ```typescript
 
     c.query("select cast(10000 as sql_variant) as data;",  (err, res) => {});
-
 ```
 
 the driver on detecting variant type will query underlying type information and proceed to interpret column as that underlying type.  In the example above the column therefore will be presented as javascript int type.
@@ -382,7 +382,7 @@ q.on('done', function() { });
 q.on('submitted', function() { });
 q.on('open', function() { });
 q.on('closed', function() { });
-
+q.on('free', function() { }); // when native driver releases resources on statement
  ```
 
 #### obtain procedure manager ####
@@ -833,6 +833,90 @@ function connect_timeout() {
 
 ```
 
+### Pool ###
+
+you can now submit queries through a native library connection pool.  This pool creates a set of connections and queues work submitting items such that all connections are busy providing work exists.  A keep alive is sent periodically to check connection integrity and idle connections beyond a threshold are closed and re-created when queries submitted at a later point in time. Queries can be cancelled and paused / resumed regardless of where they are in the work lifecycle
+
+examples can be seen [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/unit.tests/connection-pool.js) and [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/samples/javascript/pooling.js)
+
+```javascript
+
+export interface PoolOptions {
+    floor: number
+    ceiling: number
+    heartbeatSecs: number
+    heartbeatSql: string
+    inactivityTimeoutSecs: number
+    connectionString: string
+}
+
+const pool = new sql.Pool(options)
+```
+
+the following example shows the pool being used.
+
+```javascript
+const sql = require('msnodesqlv8')
+
+const pool = new sql.Pool({
+  connectionString: 'Driver={ODBC Driver 13 for SQL Server};Server=(localdb)\\node;Database=scratch;Trusted_Connection=yes;'
+})
+
+pool.on('open', (options) => {
+  console.log(`ready options = ${JSON.stringify(options, null, 4)}`)
+})
+
+pool.on('debug', msg => {
+  console.log(`\t\t\t\t\t\t${new Date().toLocaleTimeString()} <pool.debug> ${msg}`)
+})
+
+pool.on('status', s => {
+  console.log(`status = ${JSON.stringify(s, null, 4)}`)
+})
+
+pool.on('error', e => {
+  console.log(e)
+})
+
+const testSql = 'waitfor delay \'00:00:10\';'
+
+function submit (sql) {
+  const q = pool.query(sql)
+  console.log(`send ${new Date().toLocaleTimeString()}, sql = ${sql}`)
+  q.on('submitted', d => {
+    console.log(`query submitted ${new Date().toLocaleTimeString()}, sql = ${d.query_str}`)
+    q.on('done', () => console.log(`query done ${new Date().toLocaleTimeString()}`))
+  })
+  return q
+}
+
+for (let i = 0; i < 7; ++i) {
+  const q = submit(testSql)
+  switch (i) {
+    case 5:
+      console.log('cancel a query')
+      q.cancelQuery()
+      break
+    case 6:
+      q.pauseQuery()
+      setTimeout(() => {
+        console.log('resume a paused query')
+        q.resumeQuery()
+      }, 50000)
+      break
+    default:
+      break
+  }
+}
+
+setInterval(() => {
+  submit(testSql)
+}, 60000)
+
+pool.open()
+
+```
+
 ### Executing Stored Procedures ###
 
 use the connection procedure manager to execute stored procedures.
@@ -1086,6 +1170,7 @@ function employee() {
 }
 
 ```
+
 ### pause A Query ###
 
 examples can be seen [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/unit.tests/pause.js)
@@ -1146,6 +1231,7 @@ a paused query can be cancelled without having to be in a polling mode.
   })
 
 ```
+
 if a new query is submitted using a connection with a pending paused query then the paused is killed to allow the next to execute.
 
 ``` javascript
@@ -1203,7 +1289,8 @@ create PROCEDURE InsertGeographyTvp @tvp geographyTvpType READONLY
   n FROM @tvp tvp
   END
 ```
-where table and type is 
+
+where table and type is
 
 ``` sql
 
