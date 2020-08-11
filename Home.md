@@ -187,7 +187,7 @@ some information in this thread may be of use in trying to complile against elec
 },
 ```
 
-here is a good starting point for React rnning in Electron using the superb [boilerplate](https://github.com/electron-react-boilerplate/electron-react-boilerplate) which works particularly well using visual studio code.
+here is a good starting point for React running in Electron using the superb [boilerplate](https://github.com/electron-react-boilerplate/electron-react-boilerplate) which works particularly well using visual studio code.
 
 ```cmd
 git clone --depth 1 --single-branch https://github.com/electron-react-boilerplate/electron-react-boilerplate.git erb-msnodesqlv8
@@ -202,7 +202,7 @@ cd ..
 yarn dev
 ```
 
-for example replace app\components\Home.tsx with following
+for example replace app\components\Home.tsx with following to show module running in the renderer.  This has been tested on both Windows and Linux. In the sample look at the console output to see list of databases selected assuming a valid connection string.
 
 ```ts
 import React from 'react';
