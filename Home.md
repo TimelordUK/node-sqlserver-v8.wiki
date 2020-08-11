@@ -1,10 +1,10 @@
 # NODE-SQLSERVER-V8 #
 
-[![Build status](https://ci.appveyor.com/api/projects/status/7swf644d37pqdmuj/branch/master?svg=true)](https://ci.appveyor.com/project/TimelordUK/node-sqlserver-v8/branch/master) [![npm version](https://badge.fury.io/js/msnodesqlv8.svg)](https://badge.fury.io/js/msnodesqlv8) 
+[![Build status](https://ci.appveyor.com/api/projects/status/7swf644d37pqdmuj/branch/master?svg=true)](https://ci.appveyor.com/project/TimelordUK/node-sqlserver-v8/branch/master) [![npm version](https://badge.fury.io/js/msnodesqlv8.svg)](https://badge.fury.io/js/msnodesqlv8)
 [![GitHub stars](https://img.shields.io/github/stars/TimelordUK/node-sqlserver-v8.svg)](https://github.com/TimelordUK/node-sqlserver-v8/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/TimelordUK/node-sqlserver-v8.svg)](https://github.com/TimelordUK/node-sqlserver-v8/issues)
-[![npm](https://img.shields.io/npm/dm/msnodesqlv8.svg)]() 
-[![npm](https://img.shields.io/npm/dy/msnodesqlv8.svg)]()
+[![npm](https://img.shields.io/npm/dm/msnodesqlv8.svg)]
+[![npm](https://img.shields.io/npm/dy/msnodesqlv8.svg)]
 
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
@@ -151,7 +151,7 @@ userModel().then(() => {
 
 ## Production Quality ##
 
-The library is subjected to extensive testing in continuous test cycles to ensure stability and accuracy.  It is being used in production environments. 
+The library is subjected to extensive testing in continuous test cycles to ensure stability and accuracy.  It is being used in production environments.
 
 ## install ##
 
@@ -175,7 +175,7 @@ Yes.  [Electron](http://electron.atom.io/) is a framework for creating native ap
 
 some information in this thread may be of use in trying to complile against electron
 
-[electron-issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/80) 
+[electron-issue](https://github.com/TimelordUK/node-sqlserver-v8/issues/80)
 
 ``` json
 "scripts": {
@@ -185,6 +185,50 @@ some information in this thread may be of use in trying to complile against elec
     "postinstall": "npm run copybinding && npm run rebuild && npm run movenode",
     ...
 },
+```
+
+here is a good starting point for React rnning in Electron using the superb [boilerplate](https://github.com/electron-react-boilerplate/electron-react-boilerplate) which works particularly well using visual studio code.
+
+```cmd
+git clone --depth 1 --single-branch https://github.com/electron-react-boilerplate/electron-react-boilerplate.git erb-msnodesqlv8
+cd .\erb-msnodesqlv8\
+yarn
+cd .\app\
+yarn
+yarn add --dev electron-rebuild
+yarn add msnodesqlv8
+.\node_modules\.bin\electron-rebuild.cmd
+cd ..
+yarn dev
+```
+
+for example replace app\components\Home.tsx with following
+
+```ts
+import React from 'react';
+import { Link } from 'react-router-dom';
+import routes from '../constants/routes.json';
+import { SqlClient } from 'msnodesqlv8';
+import styles from './Home.css';
+
+export default function Home(): JSX.Element {
+  const sql: SqlClient = require('msnodesqlv8');
+
+  const connectionString =
+    'Driver={SQL Server Native Client 11.0}; Server=(localdb)\\node; Database={master}; Trusted_Connection=Yes;';
+  const query = 'SELECT name FROM sys.databases';
+
+  sql.query(connectionString, query, (err, rows) => {
+    console.log(rows);
+  });
+
+  return (
+    <div className={styles.container} data-tid="container">
+      <h2>Home</h2>
+      <Link to={routes.COUNTER}>to Counter</Link>
+    </div>
+  );
+}
 ```
 
 ## Set App Name ##
