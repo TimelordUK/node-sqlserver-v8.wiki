@@ -48,7 +48,9 @@ Please give the module a try and feel free to offer suggestions for improvement.
 
 ## Supported Platforms ##
 
-[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. Node 4, 5, 6, 7, 8 and 9. [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).  Node version 0 is not supported from 0.4.1.
+[msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. >= 10 [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).
+
+if running on Linux, the odbc driver needs to be installed as outlined here [ODBC 17](https://docs.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver15). Please use version >= 17.5 which has been tested with this library.  We are running test suite for Linux on AppVeyor which you can see via the badge at top of this page. Linux distros tested so far are Ubuntu 18.04, Alpine 3.12, Ubuntu 20.04, Debian 10.5 and Fedora 32.  The driver also works under windows linux subsystem 2 (WLS).
 
 ## Sequelize Compatibility ##
 
@@ -968,6 +970,96 @@ use the connection procedure manager to execute stored procedures.
 ```typescript
 
 var pm = conn.procedureMgr();
+
+```
+
+now you can use an input object to send in params
+
+```javascript
+    const spName = 'test_sp_get_optional_p'
+    const a = 10
+    const b = 20
+    const def = `alter PROCEDURE <name> (
+      @plus INT out,
+      @a INT = ${a},
+      @b INT = ${b}
+      )
+    AS begin
+      -- SET XACT_ABORT ON;
+      SET NOCOUNT ON;
+      set @plus = @a + @b;
+    end;
+`
+```
+
+fetch the stored proc using the proc manager
+
+```javascript
+        const pm = theConnection.procedureMgr()
+        pm.get(spName, proc => {
+            // can now call the proc with input object or legacy param array.
+        }
+```
+
+to call with no params, the driver now assumes they are default input and will not bind them i.e.
+
+```javascript
+          const o = {}
+          proc.call(o, (err, results, output) => {
+```
+
+you can bind one param
+
+```javascript
+        // default param b wil not be bound by driver
+        const o = {
+             a: 10
+         }
+        proc.call(o, (err, results, output) => { })
+```
+
+or both
+
+```javascript
+          // bind both a an b overriding defaults.
+          const o = {
+             a: 10,
+             b: 20
+         }
+          proc.call(o, (err, results, output) => { })
+```
+
+an example including all output and 1 optional
+
+```javascript
+    const a = 20
+    const def = `alter PROCEDURE <name> (
+      @t1 INT out,
+      @t2 INT out,
+      @t3 INT out,
+      @a INT = ${a}
+      )
+    AS begin
+      -- SET XACT_ABORT ON;
+      SET NOCOUNT ON;
+      set @t1 = @a;
+      set @t2 = @a * 2;
+      set @t3 = @a * 3;
+    end;
+    `
+          // use the default input and collect output variables.
+          const o = {}
+          proc.call(o, (err, results, output) => {
+            assert.ifError(err)
+            if (output) {
+              assert(Array.isArray(output))
+              const expected = [
+                0,
+                a,
+                a * 2,
+                a * 3
+              ]
+              assert.deepStrictEqual(expected, output)
 
 ```
 
