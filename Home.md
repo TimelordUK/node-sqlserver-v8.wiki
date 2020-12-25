@@ -8,6 +8,7 @@
 
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
+1. [Running on MacOS (darwin)](#darwin)
 1. [Sequelize Compatibility?](#sequelize-compatibility)
 1. [Is the library production quality?](#production-quality)
 1. [How to install](#install)
@@ -51,6 +52,81 @@ Please give the module a try and feel free to offer suggestions for improvement.
 [msnodesqlv8](https://www.npmjs.com/package/msnodesqlv8) will run on 32 bit and 64 bit versions of Node JS hosted on the Windows operating system.  All major versions of Node are supported and tested i.e. >= 10 [download node here](https://nodejs.org/en/download/).  [previous node releases](https://nodejs.org/en/download/releases/).
 
 if running on Linux, the odbc driver needs to be installed as outlined here [ODBC 17](https://docs.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver15). Please use version >= 17.5 which has been tested with this library.  We are running test suite for Linux on AppVeyor which you can see via the badge at top of this page. Linux distros tested so far are Ubuntu 18.04, Alpine 3.12, Ubuntu 20.04, Debian 10.5 and Fedora 32.  The driver also works under windows linux subsystem 2 (WLS).
+
+## darwin ##
+
+Note the driver has been tested on MacOS High Sierra
+
+It is highly recommended to install nvm if not already present - launch a terminal
+
+```bash
+touch ~/.bash_profile # you need a profile even an empty one
+curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.33.0/install.sh | bash
+# profile should contain
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# restart terminal .... check nvm is installed
+nvm --version
+# install latest node e.g.
+nvm install 15.5.0
+# check node is installed
+node --version
+```
+
+install g++ if not already present - below will invite you to install if not yet present.
+
+```bash
+g++ --version
+```
+
+install HomeBrew
+
+```bash
+/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+brew tap microsoft/mssql-release https://github.com/Microsoft/homebrew-mssql-release
+brew update
+# build odbc driver
+HOMEBREW_NO_ENV_FILTERING=1 ACCEPT_EULA=Y brew install msodbcsql17 mssql-tools
+```
+
+fetch the node driver
+
+```bash
+# assume folder such as dev/js/sql/node_modules
+git clone https://github.com/TimelordUK/node-sqlserver-v8.git msnodesqlv8
+cd msnodesqlv8/
+node-gyp rebuild
+npm install
+```
+
+run a sample
+
+```bash
+cd samples/javascript
+# edit the jaon file and set a valid connection - change local or add a new one and edit code
+node throttle
+```
+
+```txt
+stream fetch query with throttle back to server to slow results
+on.submitted select top 750 * from master..syscolumns;
+22:31:37 - [0] (rowCount 100): pause and dispatch 100 rows ...
+22:31:37 - [0] (rowCount 100): ... done, resume query
+22:31:39 - [1] (rowCount 200): pause and dispatch 100 rows ...
+22:31:39 - [1] (rowCount 200): ... done, resume query
+22:31:40 - [2] (rowCount 300): pause and dispatch 100 rows ...
+22:31:40 - [2] (rowCount 300): ... done, resume query
+22:31:42 - [3] (rowCount 400): pause and dispatch 100 rows ...
+22:31:42 - [3] (rowCount 400): ... done, resume query
+22:31:43 - [4] (rowCount 500): pause and dispatch 100 rows ...
+22:31:43 - [4] (rowCount 500): ... done, resume query
+22:31:45 - [5] (rowCount 600): pause and dispatch 100 rows ...
+22:31:45 - [5] (rowCount 600): ... done, resume query
+22:31:47 - [6] (rowCount 700): pause and dispatch 100 rows ...
+22:31:47 - [6] (rowCount 700): ... done, resume query
+on.done
+[7] (rowCount 750): last dispatch 50 rows
+done
+```
 
 ## Sequelize Compatibility ##
 
@@ -173,7 +249,7 @@ to use the code in your node javascript having installed :-
 
 Yes.  [Electron](http://electron.atom.io/) is a framework for creating native applications with web technologies.  This library now ships with compiled binaries that are compatible with Electron.
 
-## Electron Troubleshoot ##
+## Electron Trouble shoot ##
 
 some information in this thread may be of use in trying to complile against electron
 
