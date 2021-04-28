@@ -8,7 +8,7 @@
 
 1. [What is this library for?](#what-is-library-for)
 1. [What Platforms does it support?](#supported-platforms)
-1. [Running on MacOS (darwin)](#darwin)
+1. [Running on macOS (darwin)](#darwin)
 1. [Sequelize Compatibility?](#sequelize-compatibility)
 1. [Is the library production quality?](#production-quality)
 1. [How to install](#install)
@@ -55,8 +55,9 @@ if running on Linux, the odbc driver needs to be installed as outlined here [ODB
 
 ## darwin ##
 
-Note the driver has been tested on MacOS High Sierra
+Note the driver has been tested on macOS High Sierra
 
+You need to install Xcode before running those steps
 It is highly recommended to install nvm if not already present - launch a terminal
 
 ```bash
