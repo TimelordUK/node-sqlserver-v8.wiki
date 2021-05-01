@@ -55,7 +55,7 @@ if running on Linux, the odbc driver needs to be installed as outlined here [ODB
 
 ## darwin ##
 
-Note the driver has been tested on macOS High Sierra
+Note the driver has been tested on macOS High Sierra.  MacOS native binaries are now supplied and should be available via NPM
 
 You need to install Xcode before running those steps
 It is highly recommended to install nvm if not already present - launch a terminal
@@ -442,6 +442,18 @@ var q = conn.query(sql, function (err, results, more) { });
 
 ```
 
+#### call a stored proc direct from connection ####
+
+```typescript
+
+// call a proc - omit callback and listen to events
+const q = conn.callproc (name, paramsOrCb, function (err, results, output, more) { })) 
+
+// helper promise to accumulate results, info messages, output variables
+const q = await conn.callprocAggregator(procName, o, options)
+
+```
+
 #### query an opened connection with input parameters ####
 
 ```typescript
@@ -495,17 +507,18 @@ ps.free(function () { });
 ```typescript
 
 q.on('error', function(err) { }); // Error type i.e. e.message
-q.on('warning', function(err) { });
-q.on('meta', function(meta) { });
-q.on('column', function(col) { });
+q.on('meta', function(meta) { }); // array of column meta data relating to query.
+q.on('column', function(col, v) { }); // value relating to column for current row
 q.on('info', function(e) { }); // Error type i.e. e.message
 q.on('rowcount', function(count) { });
-q.on('row', function(row) { });
-q.on('done', function() { });
-q.on('submitted', function() { });
-q.on('open', function() { });
+q.on('row', function(row) { }); // the start of index row
+q.on('done', function() { }); // no more results - statement still natively exists
+q.on('submitted', function() { }); // statement has been sent to native driver.
+q.on('output', function() { }); // stored proc call unbinds output params
+q.on('open', function() { }); // new connection is open
 q.on('closed', function() { });
 q.on('free', function() { }); // when native driver releases resources on statement
+
  ```
 
 #### obtain procedure manager ####
@@ -538,6 +551,43 @@ var tm = conn.tableMgr();
 
 tm.bind(table_name, function (bm) {});
 
+```
+
+#### drive types sent to driver from column definitions - not derived from data ####
+
+```typescript
+
+bm.useMetaType(true)
+
+```
+
+#### use local timestamps not adjusted to UTC ####
+
+``` javascript
+  test('use tableMgr bulk insert single non UTC based date with datetime col', testDone => {
+    async function runner () {
+      const helper = new TypeTableHelper(theConnection, 'datetime')
+      const testDate = new Date('Mon Apr 26 2021 22:05:38 GMT-0500 (Central Daylight Time)')
+      const expected = helper.getVec(1, () => testDate)
+      theConnection.setUseUTC(false)
+      const table = await helper.create()
+      const promisedInsert = util.promisify(table.insertRows)
+      const promisedSelect = util.promisify(table.selectRows)
+      try {
+        await promisedInsert(expected)
+        const res = await promisedSelect(expected)
+        res.forEach(a => {
+          delete a.col_a.nanosecondsDelta
+        })
+        assert.deepStrictEqual(res, expected)
+      } catch (e) {
+        assert.ifError(e)
+      }
+    }
+    runner().then(() => {
+      testDone()
+    })
+  })
 ```
 
 #### insert using bulk manager with array of objects ####
@@ -962,14 +1012,27 @@ you can now submit queries through a native library connection pool.  This pool 
 
 examples can be seen [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/unit.tests/connection-pool.js) and [here](https://github.com/TimelordUK/node-sqlserver-v8/blob/master/samples/javascript/pooling.js)
 
+#### call procedure via the pool ####
+
+```typescript
+
+// call a proc - omit callback and listen to events
+const q = pool.callproc (name, paramsOrCb, function (err, results, output, more) { })) 
+
+// helper promise to accumulate results, info messages, output variables
+const q = await pool.callprocAggregator(procName, o, options)
+
+```
+
 ```javascript
 
 export interface PoolOptions {
-    floor: number
-    ceiling: number
-    heartbeatSecs: number
-    heartbeatSql: string
-    inactivityTimeoutSecs: number
+    floor?: number
+    ceiling?: number
+    heartbeatSecs?: number
+    heartbeatSql?: string
+    inactivityTimeoutSecs?: number
+    useUTC?:boolean
     connectionString: string
 }
 
@@ -1041,6 +1104,14 @@ pool.open()
 ```
 
 ### Executing Stored Procedures ###
+
+#### call a procedure directly from opened connecion or pool ####
+
+```typescript
+
+var q = connOrPool.callproc (name, paramsOrCb, function (err, results, output, more) { })) 
+
+```
 
 use the connection procedure manager to execute stored procedures.
 
