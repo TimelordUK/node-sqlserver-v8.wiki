@@ -79,7 +79,7 @@ install g++ if not already present - below will invite you to install if not yet
 g++ --version
 ```
 
-install HomeBrew
+Install Microsoft ODBC driver via HomeBrew
 
 ```bash
 /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
