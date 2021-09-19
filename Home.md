@@ -18,6 +18,7 @@
 1. [How does the driver handle SQL_VARIANT types](#handling-variant)
 1. [Errors when passing strings > 2k in length.](#long-strings)
 1. [Api](#api)
+1. [promises](#promises)
 1. [Table Value Parameters TVP](#table-value-parameters)
 1. [User Binding](#user-binding)
 1. [Async Patterns](#async-patterns)
@@ -31,6 +32,7 @@
 1. [Capturing Print Output](#capture-print)
 1. [Executing Stored Procedures](#executing-stored-procedures)
 1. [Table Binding](#table-binding)
+1. [BCP](#bcp)
 1. [Prepared Statements](#prepared-statements)
 1. [Easiest Way To See Library Being Used](#easiest-way-to-see-library-being-used)
 1. [Testing The Driver](#testing-the-driver)
@@ -816,6 +818,175 @@ can also get a Table representing the database table
         })
       }
 
+```
+
+## promises ##
+
+see promises.ts under samples/typescript for some example code of how to use these promise methods.
+
+Some promises have been added to the API for a more modern async approach. They are all collected under 'object.promises.promise' (pool.promises.open(), sql.promises.query(..), sql.promises.callProc(..), connection.promises.query(..) etc)
+
+see index.js for definitions
+
+```ts
+export interface AggregatorPromises {
+    query(sql: string, params?: any[], options?: QueryAggregatorOptions): Promise<QueryAggregatorResults>
+    callProc(name: string, params?: any, options?: QueryAggregatorOptions): Promise<QueryAggregatorResults>
+}
+   
+interface SqlClientPromises  {
+    query(conn_str: string, sql: string, params?: any[], options?: QueryAggregatorOptions): Promise<QueryAggregatorResults>
+    callProc(conn_str: string, name: string, params?: any, options?: QueryAggregatorOptions): Promise<QueryAggregatorResults>
+    open(conn_str: string): Promise<Connection>
+}
+
+export interface PoolPromises extends AggregatorPromises {
+    open(): Promise<Pool>
+    close(): Promise<any>
+}
+
+interface ConnectionPromises extends AggregatorPromises {
+    prepare(sql: string): Promise<PreparedStatement>
+    getTable(name: string): Promise<BulkTableMgr>
+    close(): Promise<any>
+    cancel(name: string): Promise<any>
+}
+
+export interface BulkTableMgrPromises
+{
+    select(cols: any[]): Promise<any[]>
+    insert(rows: any[]): Promise<any>
+    delete(rows: any[]): Promise<any>
+    update(rows: any[]): Promise<any>
+}
+
+export interface PreparedPromises {
+    free(): Promise<any>
+    query(params?: any[], options?: QueryAggregatorOptions) : Promise<QueryAggregatorResults>
+}
+
+```
+
+for example using the connection pool using promises.
+
+### connection pool ###
+
+``` ts
+
+async function pool() {
+    try {
+        const connStr: string = getConnection()
+        const size = 4
+        const options: PoolOptions = {
+            connectionString: connStr,
+            ceiling: size
+        }
+        const pool: Pool = new sql.Pool(options)
+        await pool.promises.open()
+        const all = Array(size * 2).fill(0).map((_, i) => pool.promises.query(`select ${i} as i, @@SPID as spid`))
+        const promised: QueryAggregatorResults[] = await Promise.all(all)
+        const res = promised.map(r => r.first[0].spid)
+        await pool.promises.close()
+        console.log(`pool spids ${res.join(', ')}`)
+    } catch (e) {
+        console.log(e)
+    }
+}
+
+```
+
+### query ###
+
+```ts
+async function adhocQuery() {
+    try {
+        const connStr: string = getConnection()
+        const res: QueryAggregatorResults = await sql.promises.query(connStr, 'select @@SPID as spid')
+        console.log(`ashoc spid ${res.first[0].spid}`)
+    } catch (e) {
+        console.log(e)
+    }
+}
+
+async function openSelectClose() {
+    try {
+        const connStr: string = getConnection()
+        const conn: Connection = await sql.promises.open(connStr)
+        const res: QueryAggregatorResults = await conn.promises.query('select @@SPID as spid')
+        console.log(JSON.stringify(res, null, 4))
+        await conn.promises.close()
+    } catch (e) {
+        console.log(e)
+    }
+}
+
+```
+
+### procedure ###
+
+use a promise to open connection, call a proc and close all from one promise - or call from a connection. Note all results are aggregated i.e. you are returned a result containing all queries etc
+
+```ts
+async function adhocProc() {
+    try {
+        const connStr: string = getConnection()
+        const proc = new ProcTest(connStr, sampleProc)
+        await proc.create()    
+        const msg = 'hello world'
+        const res: QueryAggregatorResults = await sql.promises.callProc(connStr, sampleProc.name, {
+            param: msg
+        })        
+        await proc.drop()
+        console.log(`adhocProc returns ${res.returns} from param '${msg}''`)
+    } catch (e) {
+        console.log(e)
+    }
+}
+
+async function proc() {
+    try {
+        const connStr: string = getConnection()
+        const proc = new ProcTest(connStr, sampleProc)
+        await proc.create()    
+        const conn: Connection = await sql.promises.open(connStr)
+        const promises: ConnectionPromises = conn.promises
+        const msg = 'hello world'
+        const res: QueryAggregatorResults = await promises.callProc(sampleProc.name, {
+            param: msg
+        })
+       
+        console.log(`proc returns ${res.returns} from param '${msg}''`)
+        await proc.drop()
+        await promises.close()
+    } catch (e) {
+        console.log(e)
+    }
+}
+```
+
+### table manager ###
+
+use a promise to fetch a table and insert rows to it.
+
+```ts
+async function table() {
+      try {
+        const connStr: string = getConnection()
+        const connection = await sql.promises.open(connStr)
+        const tm: BulkTableTest = new BulkTableTest(connection, sampleTableDef)
+        const table: BulkTableMgr = await tm.create()
+        const vec: SampleRecord[] = getInsertVec(10)
+        console.log(`table = ${tm.createTableSql}`)
+        await table.promises.insert(vec)
+        const read = await connection.promises.query(tm.selectSql)
+        console.log(`table ${read.first.length} rows from ${tm.tableName}`)
+        console.log(JSON.stringify(read.first, null, 4))
+        await tm.drop()
+        await connection.promises.close()
+       } catch (e) {
+        console.log(e)
+      }
+}
 ```
 
 ## Compiling The Driver ##
@@ -2023,6 +2194,42 @@ bulkMgr.columns(); // all columns for the table.
 bulkMgr.getSummary(); // gives sql signatures for the table.
 
 ```
+
+### BCP ###
+
+you must be on only ODBC 17 to use this feature.
+
+BCP allows fast insert speed from client to a designated table.  This is achieved via allocating fixed positions in memory binding each column on that table and re-populating/sending each row to the server. It is in effect a memory copy from the client to the table.  
+
+a 16 column Employee table mixed with binary, varchar, date, int and decimal can insert over 50k rows in 3 seconds (vs 25 seconds using non bcp) over a network, smaller tables speeds can be over 100k a second.
+
+```js
+    // see bcp.js unit tests - bind to a table
+    async create () {
+      const promisedQuery = util.promisify(theConnection.query)
+      const tm = theConnection.tableMgr()
+      const promisedGetTable = util.promisify(tm.getTable)
+      await promisedQuery(this.dropTableSql)
+      await promisedQuery(this.createTableSql)
+      const table = await promisedGetTable(this.tableName)
+      return table
+    }
+  }
+
+ // set the flag to turn on bcp and send rows to server using fast memory copy.
+
+ theConnection.setUseUTC(false)
+        const table = await helper.create()
+        table.setUseBcp(true)
+        const promisedInsert = util.promisify(table.insertRows)
+        const promisedQuery = util.promisify(theConnection.query)
+```
+
+This protocol is not part of the ODBC specification and its use therefore depends on using correct ODBC driver.  For linux users, this should work out the box as ODBC 17 is the only driver supported and this is one used for BCP.  The feature has been tested on Ubuntu, MacOS, Debian and Alpine.
+
+For windows users, older drivers can still be used on all non bcp functions just as before - however presently only ODBC 17 is supported for bcp. Hence you need to have installed ODBC data source "ODBC Driver 17 for SQL Server".  No other driver will work and attempts to do so will probably crash the node instance.
+
+see wiki for more details or bcp unit tests - bcp is accessed via the table manager i.e. binding to a table and enabling bcp on that table returned.
 
 ## Easiest Way To See Library Being Used ##
 
