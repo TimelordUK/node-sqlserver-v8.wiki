@@ -99,6 +99,13 @@ linux-vdso.so.1
 /lib/x86_64-linux-gnu/libnss_files.so.2
 me@me-pc:~/dev/js/published/samples/javascript$ 
 
+me@me-pc:~/dev/js/published/samples/javascript$ uname -a
+Linux me-pc 4.19.0-18-amd64 #1 SMP Debian 4.19.208-1 (2021-09-29) x86_64 GNU/Linux
+me@me-pc:~/dev/js/published/samples/javascript$ node simple-demo.js 
+rows.length 36 elapsed 48
+rows.length 36 elapsed 30
+me@me-pc:~/dev/js/published/samples/javascript$ 
+
 ```
 
 ## darwin ##
