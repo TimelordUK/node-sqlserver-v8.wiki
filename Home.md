@@ -876,7 +876,7 @@ can also get a Table representing the database table
 
 ```
 
-## Sybase Adative Server ##
+## Sybase Adaptive Server ##
 
 the library runs most features against Sybase such as below with promised query or legacy callback.
 
